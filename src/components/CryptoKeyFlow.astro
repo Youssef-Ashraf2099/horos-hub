@@ -1,0 +1,180 @@
+---
+import { KeyRound, ShieldCheck, Lock, FileCheck } from '@lucide/astro';
+
+const channelKeys = [
+  {
+    id: 'context',
+    name: 'K_context',
+    topic: '/horos/context',
+    algo: 'HMAC-SHA256 + 64-bit SeqReplayWindow',
+    nodes: 'context_awareness → mitigation & recovery',
+    stops: 'Blocks V13 (Spoofed 5.0 m Context) & V14 (Replay)',
+  },
+  {
+    id: 'alert',
+    name: 'K_alert',
+    topic: '/horos/attack_alert',
+    algo: 'HMAC-SHA256 + monotonic_ns',
+    nodes: 'threat_detector → mitigation & recovery',
+    stops: 'Prevents forged alert suppression or false panic loops',
+  },
+  {
+    id: 'mitigated',
+    name: 'K_mitigated_cmd',
+    topic: '/cmd_vel_mitigated_auth',
+    algo: 'HMAC-SHA256 (Bypassed in Composed Mode)',
+    nodes: 'mitigation_engine → recovery_engine',
+    stops: 'Secures inter-process Go2 2-PID FFI link (0 µs inside YanShee container)',
+  },
+  {
+    id: 'safe_cmd',
+    name: 'K_safe_cmd',
+    topic: '/{robot}/safe_cmd_vel_sec',
+    algo: 'HMAC-SHA256 + SROS2 Enclave ACL',
+    nodes: 'recovery_engine → Go2 / YanShee HAL',
+    stops: 'Blocks V3 rogue publisher & V14 MAC bit-flip at Actuator Choke Point',
+  },
+  {
+    id: 'camera',
+    name: 'K_camera_aead',
+    topic: '/yanshee/camera/encrypted',
+    algo: 'ChaCha20-Poly1305 AEAD + RGB Shedding',
+    nodes: 'yanshee_camera_node → Authorized Viewer',
+    stops: 'Blocks V15 camera exfiltration (0 B raw RGB pixel leak under attack)',
+  },
+  {
+    id: 'health',
+    name: 'K_health_attest',
+    topic: '/horos/health_challenge & _response',
+    algo: '128-bit Nonce + SHA-256 Digest Pin',
+    nodes: 'IntegrityVerifier (Gate G5) ↔ TCB Nodes',
+    stops: 'Catches V16 runtime binary/YAML tamper → STATE_FAILED_HOLD',
+  },
+];
+---
+
+<div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900/80">
+  <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+    <div>
+      <div class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+        <KeyRound class="h-3.5 w-3.5" />
+        HOROS-Sec · Cryptographic Key Distribution &amp; Root of Trust
+      </div>
+      <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+        Phase-0 Ed25519 Boot Attestation &amp; HKDF-SHA256 Key Vault
+      </h3>
+      <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+        Zero key traffic ever crosses the ROS 2 DDS network. All 6 channel keys are derived locally at boot in <code class="font-mono font-semibold">604.46 µs</code> (mean across <code class="font-mono">N = 342</code> trials).
+      </p>
+    </div>
+    <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+      HKDF_SHA256_ED25519_BOOT
+    </span>
+  </div>
+
+  <!-- 3-Step Boot Flow -->
+  <div class="mt-5 grid gap-3 md:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+      <div class="flex items-center gap-2 text-xs font-bold text-sky-600 dark:text-sky-400">
+        <FileCheck class="h-4 w-4" />
+        1. Ed25519 Golden Manifest
+      </div>
+      <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Before any ROS 2 node launches, <code class="font-mono">boot_attest_daemon.py</code> verifies <code class="font-mono">boot_manifest.json</code> + <code class="font-mono">.sig</code> against an offline Ed25519 public key, pinning SHA-256 hashes of all ELF binaries, Python bridges, and YAML safety profiles.
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+      <div class="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400">
+        <KeyRound class="h-4 w-4" />
+        2. HKDF-SHA256 (RFC 5869)
+      </div>
+      <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Derives six domain-separated 256-bit channel keys <code class="font-mono">K_c = HKDF(K_boot, salt, info_c)</code> in <code class="font-mono">469–928 µs</code> directly into RAM-backed <code class="font-mono">tmpfs</code> (<code class="font-mono">/dev/shm/horos_sec/keys</code>, mode <code class="font-mono">0400</code>).
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+      <div class="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+        <ShieldCheck class="h-4 w-4" />
+        3. Constant-Time Runtime Guards
+      </div>
+      <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Enforces <code class="font-mono">HMAC-SHA256</code> + 64-bit <code class="font-mono">SeqReplayWindow</code> in <code class="font-mono">41.1–58.2 µs</code>, plus <code class="font-mono">ChaCha20-Poly1305</code> camera AEAD with attack-time RGB shedding and async Gate <code class="font-mono">G5</code> grading (<code class="font-mono">OK | DEGRADED | COMPROMISED</code>).
+      </p>
+    </div>
+  </div>
+
+  <!-- Interactive 6 Channel Keys Grid -->
+  <div class="mt-5">
+    <p class="mb-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+      Six Scoped 256-Bit Channel Keys (Click any key to inspect blast-radius isolation):
+    </p>
+    <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        channelKeys.map((k, idx) => (
+          <button
+            type="button"
+            data-key-idx={idx}
+            class:list={[
+              'crypto-key-btn rounded-xl border p-3 text-left transition',
+              idx === 0
+                ? 'border-emerald-500/60 bg-emerald-500/10'
+                : 'border-slate-200 bg-slate-50/70 hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-950/60',
+            ]}
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-slate-900 dark:text-white">{k.name}</span>
+              <Lock class="h-3.5 w-3.5 text-emerald-500" />
+            </div>
+            <p class="mt-0.5 truncate font-mono text-[11px] text-sky-600 dark:text-sky-400">{k.topic}</p>
+            <p class="mt-1 text-[11px] text-slate-600 dark:text-slate-400">{k.algo}</p>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-50/40 p-3.5 text-xs dark:border-emerald-500/25 dark:bg-slate-950/80">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="ck-title" class="font-mono font-bold text-emerald-700 dark:text-emerald-300">
+          K_context · /horos/context
+        </span>
+        <span id="ck-nodes" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+          context_awareness → mitigation &amp; recovery
+        </span>
+      </div>
+      <p id="ck-stops" class="mt-1 text-slate-700 dark:text-slate-200">
+        Blocks V13 (Spoofed 5.0 m Context) &amp; V14 (Replay)
+      </p>
+    </div>
+  </div>
+</div>
+
+<script id="horos-keys-json" type="application/json" set:html={JSON.stringify(channelKeys)} />
+<script is:inline>
+  (() => {
+    const raw = document.getElementById('horos-keys-json');
+    const keys = raw ? JSON.parse(raw.textContent || '[]') : [];
+    const btns = document.querySelectorAll('.crypto-key-btn');
+    const titleEl = document.getElementById('ck-title');
+    const nodesEl = document.getElementById('ck-nodes');
+    const stopsEl = document.getElementById('ck-stops');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-key-idx') || '0', 10);
+        const k = keys[idx];
+        if (!k) return;
+
+        btns.forEach((b) => {
+          b.className = 'crypto-key-btn rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-950/60';
+        });
+        btn.className = 'crypto-key-btn rounded-xl border border-emerald-500/60 bg-emerald-500/10 p-3 text-left transition';
+
+        if (titleEl) titleEl.textContent = `${k.name} · ${k.topic}`;
+        if (nodesEl) nodesEl.textContent = k.nodes;
+        if (stopsEl) stopsEl.textContent = k.stops;
+      });
+    });
+  })();
+</script>

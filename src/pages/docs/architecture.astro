@@ -2,6 +2,8 @@
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import InteractivePipeline from '../../components/InteractivePipeline.astro';
 import SdCbfSimulator from '../../components/SdCbfSimulator.astro';
+import CryptoKeyFlow from '../../components/CryptoKeyFlow.astro';
+import WeightSweeperLab from '../../components/WeightSweeperLab.astro';
 import {
   ZERO_TRUST_TRIPWIRES,
   RECOVERY_GATES,
@@ -62,6 +64,7 @@ const eqHermite = renderKatex(
     <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
       Single-vector anomalies remain mathematically weight-invariant while multi-vector stealth synergy (V11) accumulates across residual uncertainty. Dual-threshold Schmitt-trigger hysteresis latches at <code class="font-mono">Ŝ(t) ≥ 0.20</code> and clears only after sustained <code class="font-mono">Ŝ(t) &lt; 0.10</code> over an adaptive window <code class="font-mono">τ_clear ∈ [0.40s, 2.00s]</code>.
     </p>
+    <WeightSweeperLab />
   </section>
 
   <section id="domain-1" class="space-y-5">
@@ -174,6 +177,7 @@ const eqHermite = renderKatex(
     <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
       Standard ROS 2 stacks expose motors on public <code class="font-mono text-xs">/cmd_vel</code>, allowing attackers to bypass middleware defenses. HOROS severs <code class="font-mono text-xs">/cmd_vel</code> from hardware bridges and Gazebo plugins, routing verified motion exclusively through private <code class="font-mono text-xs">/&#123;robot&#125;/safe_cmd_vel_sec</code> guarded by <strong>SROS2 enclaves</strong>, <strong>HMAC-SHA256 + 64-bit <code class="font-mono text-xs">SeqReplayWindow</code></strong>, pre-launch <strong>Ed25519 + HKDF-SHA256</strong> (<code class="font-mono text-xs">horos_boot_attest</code>), and <strong>ChaCha20-Poly1305</strong> camera privacy shedding.
     </p>
+    <CryptoKeyFlow />
     <div class="grid gap-4 md:grid-cols-2">
       {
         UHAL_PLATFORMS.map((u) => (

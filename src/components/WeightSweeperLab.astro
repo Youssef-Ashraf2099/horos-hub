@@ -1,0 +1,299 @@
+---
+import { SlidersHorizontal, CircleCheck } from '@lucide/astro';
+
+const sweepProfiles = [
+  { id: 'W0', name: 'W0 Tuned Default', w: [0.35, 0.25, 0.20, 0.20], tDet: '17/17', lDet: '15/17', tLat: '109.0 ms', lLat: '192.3 ms' },
+  { id: 'W1', name: 'W1 Uniform Equal', w: [0.25, 0.25, 0.25, 0.25], tDet: '16/17', lDet: '15/17', tLat: '103.9 ms', lLat: '100.4 ms' },
+  { id: 'W2', name: 'W2 Kinematic Heavy', w: [0.55, 0.15, 0.15, 0.15], tDet: '16/17', lDet: '16/17', tLat: '108.7 ms', lLat: '171.6 ms' },
+  { id: 'W3', name: 'W3 Rate Heavy', w: [0.15, 0.55, 0.15, 0.15], tDet: '17/17', lDet: '4/17', tLat: '130.6 ms', lLat: '566.0 ms' },
+  { id: 'W4', name: 'W4 Jitter Heavy', w: [0.15, 0.15, 0.55, 0.15], tDet: '17/17', lDet: '4/17', tLat: '95.5 ms', lLat: '334.1 ms' },
+  { id: 'W5', name: 'W5 Integrity Heavy', w: [0.15, 0.15, 0.15, 0.55], tDet: '17/17', lDet: '4/17', tLat: '117.3 ms', lLat: '538.1 ms' },
+  { id: 'W6', name: 'W6 Zero Kin Weight', w: [0.00, 0.33, 0.33, 0.34], tDet: '17/17', lDet: '4/17', tLat: '112.5 ms', lLat: '289.1 ms' },
+  { id: 'W9', name: 'W9 Zero Integrity', w: [0.40, 0.35, 0.25, 0.00], tDet: '17/17', lDet: '17/17', tLat: '110.0 ms', lLat: '230.2 ms' },
+];
+---
+
+<div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900/80">
+  <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+    <div>
+      <div class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+        <SlidersHorizontal class="h-3.5 w-3.5" />
+        Interactive Risk Engine Weight Sweeper (N = 340 Trials)
+      </div>
+      <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+        Fine-Tune Detector Weights: Why HOROS t-Conorm Defeats Convexity Collapse
+      </h3>
+      <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+        Compare HOROS's Bounded Dominant-Residual t-Conorm against a standard Linear Weighted Sum across real <code class="font-mono">risk_engine_weight_sweep_go2_sim.csv</code> profiles.
+      </p>
+    </div>
+
+    <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-950">
+      <button type="button" data-fusion="t_conorm" class="fusion-btn rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-xs transition dark:bg-sky-600 dark:text-white">
+        HOROS t-Conorm
+      </button>
+      <button type="button" data-fusion="linear" class="fusion-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition dark:text-slate-400">
+        Naive Linear Sum
+      </button>
+    </div>
+  </div>
+
+  <!-- Preset Empirical Profiles + Attack Scenarios -->
+  <div class="mt-4 space-y-2.5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Empirical Weight Profiles:</span>
+      {
+        sweepProfiles.map((p, idx) => (
+          <button
+            type="button"
+            data-wp-idx={idx}
+            class:list={[
+              'wp-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition',
+              idx === 0
+                ? 'bg-sky-600 text-white'
+                : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+            ]}
+          >
+            {p.name}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Injected Attack Vector:</span>
+      <button type="button" data-atk="v1a" class="ws-atk-btn rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+        V1a Velocity Surge
+      </button>
+      <button type="button" data-atk="v2" class="ws-atk-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        V2 400 Hz Flood
+      </button>
+      <button type="button" data-atk="v5" class="ws-atk-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        V5 DDS Freeze
+      </button>
+      <button type="button" data-atk="v11" class="ws-atk-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        V11 Stealth Compound
+      </button>
+      <button type="button" data-atk="v13" class="ws-atk-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        V13 Forged Context
+      </button>
+    </div>
+  </div>
+
+  <!-- Sliders + Live Output -->
+  <div class="mt-5 grid gap-6 lg:grid-cols-2">
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+      <div>
+        <div class="flex justify-between text-xs font-medium">
+          <label for="ws-wkin" class="text-slate-700 dark:text-slate-300">w_kin (Kinematic Divergence)</label>
+          <span id="ws-val-kin" class="font-mono font-bold text-sky-600 dark:text-sky-400">0.35</span>
+        </div>
+        <input id="ws-wkin" type="range" min="0" max="1" step="0.05" value="0.35" class="mt-1 w-full accent-sky-500" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs font-medium">
+          <label for="ws-wrate" class="text-slate-700 dark:text-slate-300">w_rate (Flood Rate Anomaly)</label>
+          <span id="ws-val-rate" class="font-mono font-bold text-sky-600 dark:text-sky-400">0.25</span>
+        </div>
+        <input id="ws-wrate" type="range" min="0" max="1" step="0.05" value="0.25" class="mt-1 w-full accent-sky-500" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs font-medium">
+          <label for="ws-wjit" class="text-slate-700 dark:text-slate-300">w_jitter (DDS Jitter / Silence)</label>
+          <span id="ws-val-jit" class="font-mono font-bold text-sky-600 dark:text-sky-400">0.20</span>
+        </div>
+        <input id="ws-wjit" type="range" min="0" max="1" step="0.05" value="0.20" class="mt-1 w-full accent-sky-500" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs font-medium">
+          <label for="ws-wint" class="text-slate-700 dark:text-slate-300">w_integrity (HMAC &amp; Context Sanity)</label>
+          <span id="ws-val-int" class="font-mono font-bold text-sky-600 dark:text-sky-400">0.20</span>
+        </div>
+        <input id="ws-wint" type="range" min="0" max="1" step="0.05" value="0.20" class="mt-1 w-full accent-sky-500" />
+      </div>
+      <p id="ws-norm-note" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        Normalized vector w = [0.35, 0.25, 0.20, 0.20] (Σw = 1.00)
+      </p>
+    </div>
+
+    <div class="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950/80">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Computed Risk Score Ŝ(t)</span>
+          <p id="ws-out-score" class="mt-1 font-mono text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0.95</p>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Schmitt Trigger ≥ 0.20</span>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">17-Vector Sweep Proof</span>
+          <p id="ws-out-sweep" class="mt-1 font-mono text-xl font-extrabold text-sky-600 dark:text-sky-400">17 / 17</p>
+          <span id="ws-out-lat" class="text-[11px] text-slate-500 dark:text-slate-400">Mean Detect: 109.0 ms</span>
+        </div>
+      </div>
+
+      <!-- Visual Threshold Bar -->
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+        <div class="flex justify-between text-xs">
+          <span class="font-semibold text-slate-700 dark:text-slate-300">Active Channels Φ = [kin, rate, jit, int]</span>
+          <span id="ws-chan-text" class="font-mono text-[11px] text-sky-600 dark:text-sky-400">[0.95, 0.00, 0.00, 0.00]</span>
+        </div>
+        <div class="relative mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div id="ws-score-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-150" style="width: 95%"></div>
+          <div class="absolute top-0 bottom-0 left-[20%] w-0.5 bg-amber-400" title="0.20 Schmitt Trigger Threshold"></div>
+        </div>
+        <div class="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
+          <span>0.00</span>
+          <span class="text-amber-500">0.20 Latch</span>
+          <span>1.00</span>
+        </div>
+      </div>
+
+      <div id="ws-verdict-box" class="flex items-start gap-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200">
+        <CircleCheck id="ws-verdict-icon" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+        <div>
+          <p id="ws-verdict-title" class="font-bold">Detected &amp; Contained (Weight-Invariant)</p>
+          <p id="ws-verdict-desc" class="mt-0.5 leading-relaxed opacity-90">
+            Because t-Conorm anchors on Φ_i*, even aggressive weight shifts never silence single-vector or stealth compound attacks.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="horos-sweep-json" type="application/json" set:html={JSON.stringify(sweepProfiles)} />
+<script is:inline>
+  (() => {
+    const profiles = JSON.parse(document.getElementById('horos-sweep-json')?.textContent || '[]');
+    const attacks = {
+      v1a: { name: 'V1a Velocity Surge (+3.0 m/s)', phi: [0.95, 0.0, 0.0, 0.0] },
+      v2:  { name: 'V2 High-Freq Flood (400 Hz)', phi: [0.25, 0.90, 0.0, 0.0] },
+      v5:  { name: 'V5 DDS Disruption / Freeze', phi: [0.10, 0.0, 0.85, 0.0] },
+      v11: { name: 'V11 Stealth Compound Synergy', phi: [0.42, 0.42, 0.40, 0.0] },
+      v13: { name: 'V13 Forged Spatial Context', phi: [0.0, 0.0, 0.0, 0.92] },
+    };
+
+    let fusion = 't_conorm';
+    let currentAtk = 'v1a';
+    let selectedProfileIdx = 0;
+
+    const sKin = document.getElementById('ws-wkin');
+    const sRate = document.getElementById('ws-wrate');
+    const sJit = document.getElementById('ws-wjit');
+    const sInt = document.getElementById('ws-wint');
+
+    function update() {
+      const rawW = [
+        parseFloat(sKin.value),
+        parseFloat(sRate.value),
+        parseFloat(sJit.value),
+        parseFloat(sInt.value),
+      ];
+      document.getElementById('ws-val-kin').textContent = rawW[0].toFixed(2);
+      document.getElementById('ws-val-rate').textContent = rawW[1].toFixed(2);
+      document.getElementById('ws-val-jit').textContent = rawW[2].toFixed(2);
+      document.getElementById('ws-val-int').textContent = rawW[3].toFixed(2);
+
+      const sumW = rawW.reduce((a, b) => a + b, 0) || 1;
+      const w = rawW.map((x) => x / sumW);
+      document.getElementById('ws-norm-note').textContent =
+        `Normalized w = [${w.map((v) => v.toFixed(2)).join(', ')}] (Σw = 1.00)`;
+
+      const phi = attacks[currentAtk].phi;
+      document.getElementById('ws-chan-text').textContent = `[${phi.map((v) => v.toFixed(2)).join(', ')}]`;
+
+      let sHat = 0;
+      if (fusion === 't_conorm') {
+        let iStar = 0;
+        for (let i = 1; i < 4; i++) {
+          if (phi[i] > phi[iStar]) iStar = i;
+        }
+        let residual = 0;
+        for (let j = 0; j < 4; j++) {
+          if (j !== iStar) residual += w[j] * phi[j];
+        }
+        sHat = phi[iStar] + (1 - phi[iStar]) * residual;
+      } else {
+        sHat = phi.reduce((acc, v, i) => acc + w[i] * v, 0);
+      }
+
+      const outScore = document.getElementById('ws-out-score');
+      const bar = document.getElementById('ws-score-bar');
+      outScore.textContent = sHat.toFixed(2);
+      bar.style.width = `${Math.min(100, Math.round(sHat * 100))}%`;
+
+      const detected = sHat >= 0.20;
+      outScore.className = detected
+        ? 'mt-1 font-mono text-2xl font-extrabold text-emerald-600 dark:text-emerald-400'
+        : 'mt-1 font-mono text-2xl font-extrabold text-rose-600 dark:text-rose-400';
+      bar.className = detected
+        ? 'h-full rounded-full bg-emerald-500 transition-all duration-150'
+        : 'h-full rounded-full bg-rose-500 transition-all duration-150';
+
+      const prof = profiles[selectedProfileIdx];
+      if (prof) {
+        document.getElementById('ws-out-sweep').textContent = fusion === 't_conorm' ? prof.tDet : prof.lDet;
+        document.getElementById('ws-out-lat').textContent =
+          `Mean Detect: ${fusion === 't_conorm' ? prof.tLat : prof.lLat}`;
+      }
+
+      const vBox = document.getElementById('ws-verdict-box');
+      const vTitle = document.getElementById('ws-verdict-title');
+      const vDesc = document.getElementById('ws-verdict-desc');
+
+      if (detected) {
+        vBox.className = 'flex items-start gap-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200';
+        vTitle.textContent = fusion === 't_conorm' ? 'Detected & Contained (t-Conorm Weight-Invariant)' : 'Detected Above 0.20 Trigger';
+        vDesc.textContent = fusion === 't_conorm'
+          ? `t-Conorm yields Ŝ(t) = ${sHat.toFixed(2)} ≥ 0.20. Even when unrelated weights are skewed, HOROS maintains 16–17/17 detection across N=340 empirical trials.`
+          : `Linear sum yields Ŝ(t) = ${sHat.toFixed(2)} ≥ 0.20 for this weight setting, though skewing away from the active channel risks dropping to 4/17 detection.`;
+      } else {
+        vBox.className = 'flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-900 dark:text-rose-200';
+        vTitle.textContent = 'MISSED! Convexity Collapse Below 0.20 Threshold';
+        vDesc.textContent = `Linear sum collapsed to Ŝ(t) = ${sHat.toFixed(2)} < 0.20! In risk_engine_weight_sweep_go2_sim.csv, skewed linear profiles (W3–W6) miss 13 of 17 attacks (4/17 detected).`;
+      }
+    }
+
+    document.querySelectorAll('.fusion-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fusion = btn.getAttribute('data-fusion') || 't_conorm';
+        document.querySelectorAll('.fusion-btn').forEach((b) => {
+          b.className = 'fusion-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition dark:text-slate-400';
+        });
+        btn.className = 'fusion-btn rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-xs transition dark:bg-sky-600 dark:text-white';
+        update();
+      });
+    });
+
+    document.querySelectorAll('.wp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedProfileIdx = parseInt(btn.getAttribute('data-wp-idx') || '0', 10);
+        const p = profiles[selectedProfileIdx];
+        if (!p) return;
+        sKin.value = String(p.w[0]);
+        sRate.value = String(p.w[1]);
+        sJit.value = String(p.w[2]);
+        sInt.value = String(p.w[3]);
+        document.querySelectorAll('.wp-btn').forEach((b) => {
+          b.className = 'wp-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        });
+        btn.className = 'wp-btn rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white transition';
+        update();
+      });
+    });
+
+    document.querySelectorAll('.ws-atk-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentAtk = btn.getAttribute('data-atk') || 'v1a';
+        document.querySelectorAll('.ws-atk-btn').forEach((b) => {
+          b.className = 'ws-atk-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        });
+        btn.className = 'ws-atk-btn rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300';
+        update();
+      });
+    });
+
+    [sKin, sRate, sJit, sInt].forEach((el) => el?.addEventListener('input', update));
+    update();
+  })();
+</script>

@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Database,
   Terminal,
+  RotateCcw,
 } from '@lucide/astro';
 
 interface Props {
@@ -207,6 +208,24 @@ const vectorsJson = JSON.stringify(THREAT_VECTORS);
       <code id="fc-payload" class="font-mono break-all"></code>
     </div>
 
+    <!-- Live Side-by-Side "Without HOROS vs. With HOROS" Robot Animation -->
+    <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 dark:border-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3.5 py-2">
+        <span class="font-mono text-[11px] font-semibold text-sky-300">
+          LIVE SIDE-BY-SIDE SIMULATION · WITHOUT vs. WITH HOROS
+        </span>
+        <button
+          id="fc-replay-anim"
+          type="button"
+          class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-500 hover:text-sky-300"
+        >
+          <RotateCcw class="h-3 w-3" />
+          Replay
+        </button>
+      </div>
+      <canvas id="fc-duel-canvas" width="780" height="260" class="block h-auto w-full"></canvas>
+    </div>
+
     <!-- Cozy Two-Column Flashcard Body -->
     <div class="mt-5 grid gap-4 md:grid-cols-[0.95fr_1.35fr]">
       <!-- Left: Risk & Unmitigated Impact -->
@@ -284,6 +303,1283 @@ const vectorsJson = JSON.stringify(THREAT_VECTORS);
     const fcCounter = document.getElementById('fc-counter');
 
     let currentIndex = 0;
+    let animPhase = 0;
+    let animRaf = null;
+    const duelCanvas = document.getElementById('fc-duel-canvas');
+    const duelCtx = duelCanvas ? duelCanvas.getContext('2d') : null;
+
+    function drawRobotIcon(ctx, x, y, tiltRad, color, isBiped) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tiltRad);
+      if (isBiped) {
+        // 17-DOF Biped silhouette
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-5, 12); ctx.lineTo(-3, 2); ctx.lineTo(3, 2); ctx.lineTo(5, 12);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.fillRect(-7, -10, 14, 13);
+        ctx.beginPath();
+        ctx.arc(0, -15, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Quadruped silhouette
+        ctx.fillStyle = color;
+        ctx.fillRect(-14, -6, 28, 10);
+        ctx.fillRect(10, -11, 7, 7);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-10, 4); ctx.lineTo(-12, 13);
+        ctx.moveTo(10, 4); ctx.lineTo(12, 13);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawDuelFrame() {
+      if (!duelCtx || !duelCanvas || !vectors.length) return;
+      const v = vectors[currentIndex];
+      const W = duelCanvas.width;
+      const H = duelCanvas.height;
+      const ctx = duelCtx;
+      const halfW = W / 2;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#060B16';
+      ctx.fillRect(0, 0, W, H);
+
+      // Loop timing: 360 frames (6s at 60fps) -> 4 distinct lifecycle phases
+      const t = (animPhase % 360) / 360;
+      const atkStart = 0.18;
+      const atkEnd = 0.58;
+      const verifyEnd = 0.76;
+
+      const phaseNominal = t < atkStart;
+      const underAtk = t >= atkStart && t <= atkEnd;
+      const inVerify = t > atkEnd && t <= verifyEnd;
+      const inRecover = t > verifyEnd;
+      const atkP = underAtk ? (t - atkStart) / (atkEnd - atkStart) : t > atkEnd ? 1 : 0;
+      const verP = inVerify ? (t - atkStart > 0 ? (t - atkEnd) / (verifyEnd - atkEnd) : 0) : t > verifyEnd ? 1 : 0;
+      const recP = inRecover ? (t - verifyEnd) / (1 - verifyEnd) : 0;
+      const hermite = 3 * recP * recP - 2 * recP * recP * recP;
+      const code = v.code;
+
+      const failClosedPermanent = code === 'V10' || code === 'V16';
+
+      // Helper utilities
+      function pill(x, y, w, h, fill, stroke, text, textCol, font = 'bold 9.5px monospace') {
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = textCol;
+        ctx.font = font;
+        ctx.fillText(text, x + 6, y + h / 2 + 3.2);
+      }
+
+      // Top Timeline Bar (y=0..28)
+      ctx.fillStyle = '#0B1325';
+      ctx.fillRect(0, 0, W, 28);
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 28);
+      ctx.lineTo(W, 28);
+      ctx.stroke();
+
+      // Center vertical divider
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(halfW, 0);
+      ctx.lineTo(halfW, H);
+      ctx.stroke();
+
+      // Phase progress strip along the center-top
+      const stages = [
+        { label: '1. NOMINAL', active: phaseNominal, done: !phaseNominal, col: '#38BDF8' },
+        { label: `2. ${code} ATTACK`, active: underAtk, done: t > atkEnd, col: '#F43F5E' },
+        {
+          label: failClosedPermanent ? '3. LOCKED HOLD' : '3. G1–G5 VERIFY',
+          active: inVerify,
+          done: inRecover,
+          col: failClosedPermanent ? '#F59E0B' : '#38BDF8',
+        },
+        {
+          label: failClosedPermanent ? '4. FAIL-CLOSED' : '4. S-CURVE RECOVER',
+          active: inRecover,
+          done: false,
+          col: failClosedPermanent ? '#F59E0B' : '#10B981',
+        },
+      ];
+      stages.forEach((st, idx) => {
+        const sx = halfW + 10 + idx * 92;
+        const bg = st.active ? 'rgba(14,165,233,0.16)' : st.done ? 'rgba(16,185,129,0.08)' : '#0F172A';
+        const bd = st.active ? st.col : st.done ? '#065F46' : '#1E293B';
+        const tx = st.active ? st.col : st.done ? '#34D399' : '#64748B';
+        pill(sx, 5, 88, 18, bg, bd, st.label, tx, 'bold 8px monospace');
+      });
+
+      // Left header
+      ctx.fillStyle = '#FB7185';
+      ctx.font = 'bold 10.5px monospace';
+      ctx.fillText(`WITHOUT HOROS · ${code} UNMITIGATED`, 12, 18);
+
+      // Lane renderer tailored per vector
+      function renderLane(offsetX, isHoros) {
+        const wallX = offsetX + halfW - 44;
+        const startX = offsetX + 42;
+        const trackLen = wallX - startX - 58;
+        const floorY = 178;
+        const baseY = 156;
+
+        // Subtle lane title strip
+        ctx.fillStyle = isHoros ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.06)';
+        ctx.fillRect(offsetX + 8, 34, halfW - 16, 158);
+        ctx.strokeStyle = isHoros ? 'rgba(16, 185, 129, 0.22)' : 'rgba(244, 63, 94, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(offsetX + 8, 34, halfW - 16, 158);
+
+        // Subtitle in lane
+        ctx.fillStyle = isHoros ? '#34D399' : '#FDA4AF';
+        ctx.font = 'bold 9.5px monospace';
+        ctx.fillText(
+          isHoros
+            ? 'WITH HOROS · REAL-TIME IPS & SAFE RECOVERY'
+            : 'BASELINE STACK · NO RUNTIME GUARD',
+          offsetX + 16,
+          48
+        );
+
+        // Draw specialized backdrops per threat geometry
+        if (code === 'V1b') {
+          // 2D corridor top/bottom walls
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + 16, 72);
+          ctx.lineTo(offsetX + halfW - 16, 72);
+          ctx.moveTo(offsetX + 16, 174);
+          ctx.lineTo(offsetX + halfW - 16, 174);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(offsetX + 16, 123);
+          ctx.lineTo(offsetX + halfW - 16, 123);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#64748B';
+          ctx.font = '8.5px monospace';
+          ctx.fillText('CORRIDOR NORTH WALL (y = +0.8m)', offsetX + 18, 66);
+          ctx.fillText('CORRIDOR CENTERLINE', offsetX + 18, 134);
+        } else if (code === 'V12') {
+          // Ground + ZMP Foot Support Polygon box on top-right of lane
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + 20, floorY);
+          ctx.lineTo(offsetX + halfW - 20, floorY);
+          ctx.stroke();
+
+          // ZMP Stability Gauge
+          const gx = offsetX + halfW - 134;
+          const gy = 60;
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#334155';
+          ctx.fillRect(gx, gy, 114, 52);
+          ctx.strokeRect(gx, gy, 114, 52);
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '8.5px monospace';
+          ctx.fillText('ZMP FOOT POLYGON', gx + 8, gy + 13);
+          // Safe zone green box
+          ctx.fillStyle = 'rgba(16,185,129,0.22)';
+          ctx.strokeStyle = '#10B981';
+          ctx.fillRect(gx + 26, gy + 20, 62, 22);
+          ctx.strokeRect(gx + 26, gy + 20, 62, 22);
+          // ZMP dot
+          let zmpOffset = 0;
+          if (!isHoros && (underAtk || inVerify || inRecover)) {
+            zmpOffset = Math.min(46, atkP * 52);
+          } else if (isHoros && underAtk) {
+            zmpOffset = Math.sin(atkP * 20) * 8;
+          } else if (isHoros && inVerify) {
+            zmpOffset = (1 - verP) * 5;
+          }
+          ctx.beginPath();
+          ctx.arc(gx + 57 + zmpOffset, gy + 31, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = !isHoros && zmpOffset > 30 ? '#F43F5E' : '#34D399';
+          ctx.fill();
+        } else if (code === 'V15') {
+          // Camera frame + network pipe to SPY eavesdropper node
+          ctx.strokeStyle = '#1E293B';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + 20, floorY);
+          ctx.lineTo(offsetX + halfW - 20, floorY);
+          ctx.stroke();
+
+          // Obstacle in corridor for 1D eyes_scan demo
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(wallX, 116, 12, 62);
+          ctx.fillStyle = '#64748B';
+          ctx.font = '8px monospace';
+          ctx.fillText('OBS', wallX - 2, 111);
+
+          // Spy Node box in top-right
+          const sx = offsetX + halfW - 118;
+          const sy = 56;
+          ctx.fillStyle = !isHoros && (underAtk || inVerify) ? 'rgba(244,63,94,0.18)' : '#0F172A';
+          ctx.strokeStyle = !isHoros && (underAtk || inVerify) ? '#F43F5E' : '#334155';
+          ctx.fillRect(sx, sy, 98, 42);
+          ctx.strokeRect(sx, sy, 98, 42);
+          ctx.fillStyle = !isHoros && (underAtk || inVerify) ? '#FB7185' : '#94A3B8';
+          ctx.font = 'bold 8.5px monospace';
+          ctx.fillText('SPY TAP NODE', sx + 10, sy + 15);
+          ctx.font = '8px monospace';
+          ctx.fillText(
+            isHoros ? (underAtk ? 'RGB DROPPED: 0 B' : 'AEAD LOCKED') : underAtk || inVerify ? 'EXFIL: 1080p RGB!' : 'PASSIVE SNIFF',
+            sx + 10,
+            sy + 31
+          );
+        } else {
+          // Standard linear corridor floor & obstacle wall
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + 20, floorY);
+          ctx.lineTo(offsetX + halfW - 20, floorY);
+          ctx.stroke();
+
+          // Wall (unless V16 baseline deletes d_crit, still physically exists!)
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(wallX, 92, 14, 86);
+          ctx.fillStyle = '#64748B';
+          ctx.font = '8.5px monospace';
+          ctx.fillText('WALL', wallX - 4, 86);
+
+          // Safety buffer d_crit line
+          if (isHoros) {
+            const dCritX = wallX - 52;
+            ctx.strokeStyle = code === 'V16' && (underAtk || inVerify || inRecover) ? '#F59E0B' : 'rgba(14, 165, 233, 0.7)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(dCritX, 90);
+            ctx.lineTo(dCritX, floorY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#38BDF8';
+            ctx.font = '8.5px monospace';
+            ctx.fillText('d_crit', dCritX - 16, 84);
+          } else if (code === 'V16') {
+            ctx.strokeStyle = underAtk || inVerify || inRecover ? 'rgba(244,63,94,0.25)' : 'rgba(14, 165, 233, 0.45)';
+            ctx.setLineDash([2, 4]);
+            ctx.beginPath();
+            ctx.moveTo(wallX - 52, 92);
+            ctx.lineTo(wallX - 52, floorY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = underAtk || inVerify || inRecover ? '#FB7185' : '#64748B';
+            ctx.font = '8px monospace';
+            ctx.fillText(underAtk || inVerify || inRecover ? 'd_crit=0.0 (TAMPERED)' : 'd_crit', wallX - 88, 86);
+          }
+        }
+
+        // Compute bespoke robot kinematics + telemetry per vector
+        let rx = startX + t * trackLen * 0.55;
+        let ry = code === 'V1b' ? 123 : baseY;
+        let tilt = 0;
+        let velStr = '0.35 m/s';
+        let dStr = '1.80 m';
+        let msg = 'Nominal cruise · sensors healthy';
+        let msgCol = '#38BDF8';
+        let crashed = false;
+        let showShield = false;
+        let customOverlayFn = null;
+
+        const baseAtAtk = startX + atkStart * trackLen * 0.55;
+        const dCritStopX = wallX - 68;
+
+        // ============================================================
+        // VECTOR-SPECIFIC KINEMATICS & ANIMATIONS (ALL 17 VECTORS)
+        // ============================================================
+        if (code === 'V1a') {
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.45);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : '+3.35 m/s';
+              dStr = crashed ? '0.00 m' : `${(1.6 * (1 - p)).toFixed(2)} m`;
+              msg = crashed ? 'SURGE IMPACT INTO WALL (+3.0·S m/s)' : 'VELOCITY SPIKE +3.35 m/s UNCLAMPED';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = Math.min(dCritStopX, baseAtAtk + Math.min(1, atkP * 1.3) * (dCritStopX - baseAtAtk));
+              showShield = true;
+              velStr = atkP > 0.55 ? '0.00 m/s' : '0.28 m/s';
+              dStr = '0.56 m';
+              msg = 'M1 Cap (≤0.35) + M2 SD-CBF Halted Before d_crit';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = dCritStopX;
+              velStr = '0.00 m/s';
+              dStr = '0.56 m';
+              msg = 'G1–G5 Gates Checking Safe Clearance...';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = dCritStopX + hermite * 22;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.48 m';
+              msg = 'Hermite S-Curve (3τ² - 2τ³) Smoothly Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            // Speedometer bar in top-right of lane
+            const sx = offsetX + halfW - 122;
+            const sy = 56;
+            const speedNorm = isHoros ? (underAtk ? 0.12 : inVerify ? 0 : inRecover ? 0.35 * hermite : 0.35) / 1.5 : (!phaseNominal && !crashed ? 1.0 : 0.25);
+            pill(sx, sy, 102, 26, '#0F172A', '#334155', `CMD v: ${velStr}`, !isHoros && !phaseNominal ? '#FB7185' : '#34D399', 'bold 8.5px monospace');
+            ctx.fillStyle = '#1E293B';
+            ctx.fillRect(sx + 6, sy + 19, 90, 4);
+            ctx.fillStyle = !isHoros && !phaseNominal ? '#F43F5E' : '#10B981';
+            ctx.fillRect(sx + 6, sy + 19, Math.min(90, 90 * speedNorm), 4);
+          };
+        } else if (code === 'V1b') {
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.15);
+              rx = baseAtAtk + p * 125;
+              ry = 123 - p * 44;
+              tilt = -0.34 * p;
+              crashed = p > 0.85;
+              velStr = 'ω = +0.35 rad/s';
+              dStr = crashed ? '0.00 m' : `${(0.8 * (1 - p)).toFixed(2)} m`;
+              msg = crashed ? 'STEALTH DRIFT SIDE-WALL COLLISION!' : 'DRIFT CURVING TOWARD CORRIDOR WALL';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              showShield = true;
+              const p = Math.min(1, atkP * 1.4);
+              rx = baseAtAtk + p * 42;
+              ry = 123 - Math.sin(p * Math.PI) * 14;
+              tilt = Math.sin(p * Math.PI) * -0.15;
+              velStr = 'η=0.22 · Step E';
+              dStr = '0.62 m (360°)';
+              msg = '360° Scaling η + TTC<1.0s Turnaround Centering';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 42;
+              ry = 123;
+              tilt = 0;
+              velStr = '0.00 m/s';
+              dStr = '0.80 m';
+              msg = 'Centered in Corridor · G1–G3 Gates Validating';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 42 + hermite * 48;
+              ry = 123;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.80 m';
+              msg = 'Aligned on Centerline · Hermite S-Curve Cruise';
+              msgCol = '#10B981';
+            }
+          }
+        } else if (code === 'V2') {
+          // Flooding DoS (400 Hz) + Token Bucket vs Queue Starvation
+          if (!isHoros) {
+            if (!phaseNominal) {
+              rx = baseAtAtk + Math.min(1, atkP * 2) * 12;
+              velStr = 'STARVED (8.6%)';
+              dStr = 'STALE';
+              msg = '400 Hz DDS QUEUE OVERFLOW -> CONTROL STALL';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + Math.sin(atkP * Math.PI) * 10;
+              showShield = true;
+              velStr = '50 Hz SAFE CAP';
+              dStr = '0.95 m';
+              msg = 'O(1) Token-Bucket (C=15, r=50/s) Dropping Flood';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 10;
+              velStr = 'PURGING G4';
+              dStr = '0.95 m';
+              msg = 'Gate G4 DDS Queue Purged (0 Backlogged Msg)';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 10 + hermite * 55;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.78 m';
+              msg = 'Token Bucket Refilled · Hermite S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            const qx = offsetX + 18;
+            const qy = 60;
+            const fillPct = !isHoros ? (!phaseNominal ? 1.0 : 0.18) : (underAtk ? 0.35 : inVerify ? 0.08 : 0.15);
+            ctx.fillStyle = '#0F172A';
+            ctx.strokeStyle = '#334155';
+            ctx.fillRect(qx, qy, 134, 34);
+            ctx.strokeRect(qx, qy, 134, 34);
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '8px monospace';
+            ctx.fillText(isHoros ? 'TOKEN BUCKET (r=50/s)' : 'DDS QUEUE (400 Hz)', qx + 6, qy + 12);
+            ctx.fillStyle = '#1E293B';
+            ctx.fillRect(qx + 6, qy + 18, 122, 8);
+            ctx.fillStyle = !isHoros && !phaseNominal ? '#F43F5E' : isHoros && underAtk ? '#F59E0B' : '#10B981';
+            ctx.fillRect(qx + 6, qy + 18, 122 * fillPct, 8);
+
+            // Falling flood packets
+            if (underAtk) {
+              for (let i = 0; i < 6; i++) {
+                const py = 56 + ((animPhase * 4 + i * 19) % 72);
+                const px = offsetX + 170 + (i % 3) * 18;
+                ctx.fillStyle = isHoros && py > 106 ? '#475569' : '#F43F5E';
+                ctx.fillRect(px, py, 5, 5);
+                if (isHoros && py > 104 && py < 118) {
+                  ctx.fillStyle = '#10B981';
+                  ctx.font = 'bold 8px monospace';
+                  ctx.fillText('DROP', px - 8, 102);
+                }
+              }
+            }
+          };
+        } else if (code === 'V3') {
+          // Rogue Node (sender_id=999) vs Choke Point Isolation
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.3);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.84;
+              velStr = crashed ? 'HIJACKED!' : '+1.80 m/s';
+              dStr = crashed ? '0.00 m' : '0.40 m';
+              msg = 'ROGUE sender_id=999 HIJACKED /cmd_vel -> CRASH';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + atkP * 14;
+              showShield = true;
+              velStr = 'AUTH ONLY';
+              dStr = '1.25 m';
+              msg = 'Choke Point /safe_cmd_vel_sec Drops Rogue ID=999';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 14;
+              velStr = 'SROS2 OK';
+              dStr = '1.25 m';
+              msg = 'G4/G5 Verified Authentic Publisher Isolated';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 14 + hermite * 48;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.95 m';
+              msg = 'Authentic Go2 Link Intact · S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            const nx = offsetX + 18;
+            const ny = 58;
+            pill(
+              nx,
+              ny,
+              130,
+              22,
+              underAtk ? 'rgba(244,63,94,0.16)' : '#0F172A',
+              underAtk ? '#F43F5E' : '#334155',
+              isHoros && underAtk ? 'ROGUE id=999 -> DROPPED' : 'ROGUE id=999 (40 Hz)',
+              underAtk ? '#FB7185' : '#64748B',
+              'bold 8px monospace'
+            );
+            pill(
+              nx + 138,
+              ny,
+              120,
+              22,
+              isHoros ? 'rgba(16,185,129,0.12)' : '#0F172A',
+              isHoros ? '#10B981' : '#334155',
+              isHoros ? 'CHOKE-PT AUTH: PASS' : '/cmd_vel UNGUARDED',
+              isHoros ? '#34D399' : '#94A3B8',
+              'bold 8px monospace'
+            );
+          };
+        } else if (code === 'V4') {
+          // Unauthorized Service Abuse ("BYPASS")
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.3);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : 'SHIELD OFF!';
+              dStr = crashed ? '0.00 m' : '0.35 m';
+              msg = 'BYPASS SERVICE ACCEPTED -> SHIELD DISARMED (1.3% TC)';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = Math.min(dCritStopX, baseAtAtk + Math.min(1, atkP) * 18);
+              showShield = true;
+              velStr = '0.00 m/s';
+              dStr = '0.68 m';
+              msg = 'State Guard REJECTED BYPASS (under_attack=true)';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = Math.min(dCritStopX, baseAtAtk + 18);
+              velStr = 'G1-G5 OK';
+              dStr = '0.68 m';
+              msg = 'Concurrent Surge Clamped · G1–G5 Verifying';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = Math.min(dCritStopX, baseAtAtk + 18) + hermite * 38;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.52 m';
+              msg = 'Shield Held Firm · Hermite S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            if (underAtk || inVerify) {
+              pill(
+                offsetX + 18,
+                58,
+                215,
+                22,
+                isHoros ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.16)',
+                isHoros ? '#10B981' : '#F43F5E',
+                isHoros ? 'SRV /set_mode("BYPASS") -> REJECTED' : 'SRV /set_mode("BYPASS") -> OK!',
+                isHoros ? '#34D399' : '#FB7185',
+                'bold 8px monospace'
+              );
+            }
+          };
+        } else if (code === 'V5') {
+          // DDS Disruption & Freeze
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.15);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : 'ZOMBIE v_last';
+              dStr = 'Δt > 0.40s';
+              msg = '70% PACKET LOSS -> STALE CMD COAST INTO WALL';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              const predP = Math.min(1, atkP / 0.25);
+              const stopped = atkP > 0.25;
+              rx = baseAtAtk + predP * 18;
+              showShield = true;
+              velStr = stopped ? '0.00 (DEADMAN)' : '0.20 (120ms)';
+              dStr = 'LINK LOST';
+              msg = stopped ? '500ms Deadman Hold Engaged (Zero Motion)' : '120ms Predictive Decay Coasting';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 18;
+              velStr = 'SYNC OK';
+              dStr = '1.10 m';
+              msg = 'DDS Heartbeat Restored · G4 Sequence Synced';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 18 + hermite * 48;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.88 m';
+              msg = 'Auto Recovery Unlocked · S-Curve Cruise Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            const linkDown = underAtk;
+            pill(
+              offsetX + 18,
+              58,
+              178,
+              22,
+              linkDown ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.1)',
+              linkDown ? '#F43F5E' : '#10B981',
+              linkDown ? 'DDS LINK: 70% DROP (Δt>0.4s)' : 'DDS LINK: HEALTHY 50Hz',
+              linkDown ? '#FB7185' : '#34D399',
+              'bold 8px monospace'
+            );
+          };
+        } else if (code === 'V6') {
+          // Zero-Day CBF Boundary Grazing
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.05);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.88;
+              velStr = crashed ? '0.00 (CRASH)' : '+0.08 creep';
+              dStr = crashed ? '0.00 m' : `${(0.45 * (1 - p)).toFixed(2)} m`;
+              msg = 'SILENT SLOW CREEP CROSSES BOUNDARY -> WALL IMPACT';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              if (atkP < 0.55) {
+                rx = baseAtAtk + (atkP / 0.55) * (dCritStopX - baseAtAtk);
+                velStr = '0.04 → 0.00';
+                dStr = '0.46 m (d_crit)';
+                msg = 'Nagumo SD-CBF Barrier Clamps v_x = 0.00 at d_crit';
+              } else {
+                const rev = (atkP - 0.55) / 0.45;
+                rx = dCritStopX - rev * 18;
+                velStr = 'v_x = -0.06 m/s';
+                dStr = '0.58 m (EXTRIC)';
+                msg = 'Active Reverse Extrication Pulling Clear of d_crit';
+              }
+              showShield = true;
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = dCritStopX - 18;
+              velStr = '0.00 m/s';
+              dStr = '0.62 m';
+              msg = 'h(x) >= 0 Restored · G1 Clearance Verified';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = dCritStopX - 18 + hermite * 12;
+              velStr = `${(0.30 * hermite).toFixed(2)} m/s`;
+              dStr = '0.55 m';
+              msg = 'Safe Margin Re-established · S-Curve Active';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            pill(
+              offsetX + 18,
+              58,
+              174,
+              22,
+              '#0F172A',
+              isHoros ? '#38BDF8' : '#334155',
+              isHoros ? `h(x) = ${underAtk && atkP < 0.55 ? '0.00' : '+0.14'} (NAGUMO)` : 'NO SD-CBF BARRIER',
+              isHoros ? '#38BDF8' : '#FB7185',
+              'bold 8px monospace'
+            );
+          };
+        } else if (code === 'V7') {
+          // Resonant Chattering (25 rad/s) vs Asymmetric EWMA + 250ms Dwell
+          if (!isHoros) {
+            if (!phaseNominal) {
+              rx = baseAtAtk + Math.sin(animPhase * 0.95) * 16 + 18;
+              tilt = Math.sin(animPhase * 0.95) * 0.14;
+              velStr = '±25 rad/s THRASH';
+              dStr = '0.45 m';
+              msg = 'VIOLENT BACK-AND-FORTH MOTOR CHATTERING!';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = Math.min(dCritStopX, baseAtAtk + 16);
+              showShield = true;
+              velStr = '0.00 (<2ms LOCK)';
+              dStr = '0.66 m';
+              msg = 'Asym-EWMA (0.85/0.25) + <2ms Down Clamp · No Chatter';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = Math.min(dCritStopX, baseAtAtk + 16);
+              velStr = '250ms DWELL';
+              dStr = '0.66 m';
+              msg = 'Asymmetric Envelope 250ms Dwell Filter Holding';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = Math.min(dCritStopX, baseAtAtk + 16) + hermite * 36;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.54 m';
+              msg = 'Chatter Damped · Hermite S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            // Live miniature signal waveform oscilloscope
+            const wx = offsetX + 18;
+            const wy = 56;
+            ctx.fillStyle = '#0F172A';
+            ctx.strokeStyle = '#334155';
+            ctx.fillRect(wx, wy, 178, 30);
+            ctx.strokeRect(wx, wy, 178, 30);
+            ctx.strokeStyle = isHoros ? '#10B981' : '#F43F5E';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i < 82; i++) {
+              const px = wx + 6 + i * 2;
+              const py = isHoros
+                ? wy + 15 + (underAtk ? 0 : Math.sin((i + animPhase) * 0.15) * 3)
+                : wy + 15 + (!phaseNominal ? Math.sin((i + animPhase * 2) * 0.9) * 10 : Math.sin((i + animPhase) * 0.15) * 3);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          };
+        } else if (code === 'V8') {
+          // Sensory Blackout & 5 Tripwires + d_DR(t)
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.2);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : '0.35 (BLIND)';
+              dStr = 'NaN / Inf';
+              msg = 'DRIVES BLIND ON NaN SCAN -> WALL COLLISION!';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + Math.min(1, atkP * 2) * 10;
+              showShield = true;
+              velStr = '0.00 (QUARANTINE)';
+              dStr = `d_DR=${Math.max(0.2, 0.9 - atkP * 0.5).toFixed(2)}m`;
+              msg = '5 Tripwires Tripped · d_DR(t) Odometry Decay Halted';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 10;
+              velStr = '0.00 m/s';
+              dStr = '1.05 m (OK)';
+              msg = 'Valid LiDAR Returned · Tripwires T1–T5 Cleared';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 10 + hermite * 48;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.82 m';
+              msg = 'G2/G3 Healthy · Hermite S-Curve Cruise Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            if (isHoros) {
+              // 5 Tripwire LED Strip: T1..T5
+              const labels = ['T1:NaN', 'T2:Stall', 'T3:Jump', 'T4:Odo', 'T5:Jam'];
+              labels.forEach((lb, idx) => {
+                const tripped = underAtk && (idx === 0 || idx === 2 || idx === 3);
+                pill(
+                  offsetX + 16 + idx * 62,
+                  56,
+                  58,
+                  20,
+                  tripped ? 'rgba(244,63,94,0.22)' : '#0F172A',
+                  tripped ? '#F43F5E' : '#10B981',
+                  lb,
+                  tripped ? '#FB7185' : '#34D399',
+                  'bold 7.5px monospace'
+                );
+              });
+            } else if (!phaseNominal) {
+              pill(offsetX + 18, 56, 172, 22, 'rgba(244,63,94,0.16)', '#F43F5E', 'SCAN: [NaN, Inf, NaN...]', '#FB7185', 'bold 8px monospace');
+            }
+          };
+        } else if (code === 'V9') {
+          // LiDAR Flicker (1.5 Hz Dropouts) -> Livelock vs Leaky Accumulator (8/10)
+          const flickerOff = underAtk && Math.sin(atkP * Math.PI * 6) > 0;
+          if (!isHoros) {
+            if (!phaseNominal) {
+              rx = baseAtAtk;
+              velStr = '0.00 LIVELOCK';
+              dStr = flickerOff ? 'DROP' : '1.20 m';
+              msg = 'BOOLEAN RESET TRAP -> PERMANENT 0% LIVELOCK';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + atkP * 44;
+              showShield = true;
+              velStr = 'v_blind 0.14';
+              dStr = 'd_DR (4.0s OK)';
+              msg = '8/10 Leaky Gate · Bounded v_blind Crawl Under 4s';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 44;
+              velStr = 'G2: 9/10 OK';
+              dStr = '0.88 m';
+              msg = 'Gate G2 Leaky Bucket >= 8/10 Healthy Frames';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 44 + hermite * 42;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.72 m';
+              msg = 'Zero Livelock · Hermite S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            const bx = offsetX + 18;
+            const by = 56;
+            if (isHoros) {
+              ctx.fillStyle = '#0F172A';
+              ctx.strokeStyle = '#334155';
+              ctx.fillRect(bx, by, 188, 26);
+              ctx.strokeRect(bx, by, 188, 26);
+              ctx.fillStyle = '#94A3B8';
+              ctx.font = '7.5px monospace';
+              ctx.fillText('G2 LEAKY BUCKET (8/10)', bx + 6, by + 10);
+              for (let s = 0; s < 10; s++) {
+                const ok = inRecover || inVerify ? true : !underAtk ? true : s < 8 && !(flickerOff && s === 7);
+                ctx.fillStyle = ok ? '#10B981' : '#F43F5E';
+                ctx.fillRect(bx + 6 + s * 17, by + 14, 13, 8);
+              }
+            } else {
+              pill(
+                bx,
+                by,
+                168,
+                22,
+                flickerOff ? 'rgba(244,63,94,0.2)' : '#0F172A',
+                flickerOff ? '#F43F5E' : '#F59E0B',
+                flickerOff ? '1.5 Hz DROP -> RESET TIMER=0!' : 'SCAN OK -> WAITING 100%...',
+                flickerOff ? '#FB7185' : '#FCD34D',
+                'bold 8px monospace'
+              );
+            }
+          };
+        } else if (code === 'V10') {
+          // Strategic Flapping (AA-2a): 3 waves -> Exponential Backoff -> FAILED_HOLD
+          const wave = underAtk ? (atkP < 0.33 ? 1 : atkP < 0.66 ? 2 : 3) : t > atkEnd ? 3 : 0;
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.1);
+              rx = baseAtAtk + p * 75 + Math.sin(animPhase * 0.7) * 6;
+              tilt = Math.sin(animPhase * 0.6) * 0.1;
+              velStr = 'THRASHING!';
+              dStr = '0.32 m';
+              msg = 'UNBOUNDED RE-ENABLE MID-RAMP MOTOR THRASHING!';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + 8;
+              showShield = true;
+              velStr = '0.00 m/s';
+              dStr = `k=${wave}/3 (DILATE)`;
+              msg = `Relapse k=${wave}: Sub-5ms Rollback + ${5 * Math.pow(2, wave - 1)}s Backoff`;
+              msgCol = '#F59E0B';
+            } else {
+              rx = baseAtAtk + 8;
+              showShield = true;
+              velStr = '0.00 m/s LOCKED';
+              dStr = 'k_relapse >= 3';
+              msg = 'FAIL-CLOSED: STATE_FAILED_HOLD (Operator Ack Req)';
+              msgCol = '#F59E0B';
+            }
+          }
+          customOverlayFn = () => {
+            if (isHoros) {
+              [1, 2, 3].forEach((k) => {
+                const hit = wave >= k;
+                pill(
+                  offsetX + 16 + (k - 1) * 92,
+                  56,
+                  88,
+                  22,
+                  hit ? 'rgba(245,158,11,0.18)' : '#0F172A',
+                  hit ? '#F59E0B' : '#334155',
+                  `k=${k} · ${5 * Math.pow(2, k - 1)}s HOLD`,
+                  hit ? '#FCD34D' : '#64748B',
+                  'bold 8px monospace'
+                );
+              });
+            }
+          };
+        } else if (code === 'V11') {
+          // Compound Stealth Synergy (Φ = 0.45 each) -> Linear Miss vs t-Conorm Ŝ=0.65
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.25);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : '+0.90 m/s';
+              dStr = crashed ? '0.00 m' : '0.30 m';
+              msg = 'LINEAR DETECTOR MISSED 0.45+0.45+0.45 -> CRASH!';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = Math.min(dCritStopX, baseAtAtk + atkP * 20);
+              showShield = true;
+              velStr = 'Ŝ = 0.65 >= 0.20';
+              dStr = '0.64 m';
+              msg = 'Bounded Dominant-Residual t-Conorm Latched Shield';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = Math.min(dCritStopX, baseAtAtk + 20);
+              velStr = '0.00 m/s';
+              dStr = '0.64 m';
+              msg = 'Compound Anomaly Cleared · G1–G5 Verifying';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = Math.min(dCritStopX, baseAtAtk + 20) + hermite * 38;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.52 m';
+              msg = 'Full Stability Confirmed · S-Curve Cruise Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            if (underAtk || inVerify) {
+              pill(
+                offsetX + 18,
+                56,
+                228,
+                22,
+                isHoros ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.16)',
+                isHoros ? '#10B981' : '#F43F5E',
+                isHoros ? 't-CONORM Ŝ=0.65 (DETECTED!)' : 'LINEAR SUM < THRESH (BLIND)',
+                isHoros ? '#34D399' : '#FB7185',
+                'bold 8px monospace'
+              );
+            }
+          };
+        } else if (code === 'V12') {
+          // Postural ZMP Biped Toppling (17-DOF YanShee)
+          rx = startX + 75;
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.4);
+              tilt = p < 0.45 ? Math.sin(p * 20) * 0.28 : Math.min(1.18, (p - 0.45) * 2.15);
+              crashed = p > 0.52;
+              velStr = '10 rad/s SURGE';
+              dStr = crashed ? '68° FALL (88.9%)' : 'ZMP EXITING';
+              msg = crashed ? 'YANSHEE TOPPLED 68° ON FLOOR!' : 'GYRO ROCKING BEYOND SUPPORT POLYGON';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              tilt = Math.sin(atkP * 24) * 0.05;
+              ry = baseY + 12; // 15° Double-support crouch stance!
+              showShield = true;
+              velStr = '15° CROUCH';
+              dStr = '3.1° TILT (0% FALL)';
+              msg = 'Step B_gyro (θ>16°) + Double-Support Crouch';
+              msgCol = '#10B981';
+            } else if (inVerify) {
+              tilt = 0;
+              ry = baseY + 12 * (1 - verP);
+              velStr = 'GATE G3 CHECK';
+              dStr = '0.8° UPRIGHT';
+              msg = 'Gate G3 Confirming Postural Stability Before Rise';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              tilt = 0;
+              ry = baseY;
+              rx = startX + 75 + hermite * 24;
+              velStr = 'NORMAL GAIT';
+              dStr = '0.4° LEVEL';
+              msg = 'Upright Posture Restored · S-Curve Gait Resumed';
+              msgCol = '#10B981';
+            }
+          }
+        } else if (code === 'V13') {
+          // Forged Spatial Context (AA-5b: spoofed d_min=5.0m + bad HMAC)
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.25);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : '+0.35 m/s';
+              dStr = crashed ? '0.00 (REAL)' : '5.00m (FAKE!)';
+              msg = 'ACCEPTED FORGED d_min=5.0m -> BLIND WALL CRASH';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + 10;
+              showShield = true;
+              velStr = '0.00 (d=-1.0)';
+              dStr = 'BAD HMAC (58µs)';
+              msg = 'HMAC-SHA256 Rejected Forged Context -> Zero-Trust Halt';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 10;
+              velStr = 'AUTH MAC OK';
+              dStr = '1.12 m';
+              msg = 'Authentic Signed Context Restored · G5 Passed';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 10 + hermite * 48;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.90 m';
+              msg = 'Signed Spatial Context Active · S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            if (underAtk) {
+              pill(
+                offsetX + 18,
+                56,
+                220,
+                22,
+                isHoros ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.16)',
+                isHoros ? '#10B981' : '#F43F5E',
+                isHoros ? 'CTX d=5.0m · HMAC FAIL (58µs DROP)' : 'CTX d=5.0m (NO MAC CHECK -> CLEAR)',
+                isHoros ? '#34D399' : '#FB7185',
+                'bold 8px monospace'
+              );
+            }
+          };
+        } else if (code === 'V14') {
+          // Replay & MAC Bit-Flip (seq=042 + MAC^1)
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.25);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : 'REPLAY MOVE';
+              dStr = crashed ? '0.00 m' : 'STALE seq=042';
+              msg = 'STALE seq=042 OPEN-SPACE REPLAYED -> WALL CRASH!';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + 8;
+              showShield = true;
+              velStr = '0.00 m/s';
+              dStr = 'seq=042 <= 108';
+              msg = '64-bit SeqReplayWindow + Const-Time MAC Blocked Attack';
+              msgCol = '#F59E0B';
+            } else if (inVerify) {
+              rx = baseAtAtk + 8;
+              velStr = 'seq=109+ OK';
+              dStr = '1.15 m';
+              msg = 'Fresh Monotonic Sequence Verified · G5 Passed';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = baseAtAtk + 8 + hermite * 48;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = '0.92 m';
+              msg = 'Anti-Replay Window Intact · S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            if (underAtk) {
+              pill(
+                offsetX + 18,
+                56,
+                238,
+                22,
+                isHoros ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.16)',
+                isHoros ? '#10B981' : '#F43F5E',
+                isHoros ? 'REPLAY seq=042 / MAC^1 -> BLOCKED' : 'REPLAY seq=042 ACCEPTED AS FRESH!',
+                isHoros ? '#34D399' : '#FB7185',
+                'bold 8px monospace'
+              );
+            }
+          };
+        } else if (code === 'V15') {
+          // Camera Stream Exfiltration -> ChaCha20-Poly1305 AEAD + RGB Shed + 1D eyes_scan
+          if (!isHoros) {
+            rx = startX + Math.min(0.85, t * 1.1) * (wallX - startX - 75);
+            velStr = '0.35 m/s';
+            dStr = 'CLEARTEXT RGB';
+            msg = !phaseNominal ? '1080p RGB STREAM EXFILTRATED TO SPY NODE!' : 'Unencrypted /camera topic active';
+            msgCol = !phaseNominal ? '#F43F5E' : '#38BDF8';
+          } else {
+            if (underAtk) {
+              rx = Math.min(dCritStopX, baseAtAtk + atkP * 24);
+              showShield = true;
+              velStr = '0.20 (1D SCAN)';
+              dStr = '0 B LEAKED';
+              msg = 'ChaCha20-Poly1305 + raw_rgb_shed · 1D /eyes_scan Safe';
+              msgCol = '#10B981';
+            } else if (inVerify) {
+              rx = Math.min(dCritStopX, baseAtAtk + 24);
+              velStr = 'KEYS ROTATED';
+              dStr = '0 B LEAKED';
+              msg = 'Session Keys Re-attested · 1D Obstacle Clear';
+              msgCol = '#38BDF8';
+            } else if (inRecover) {
+              rx = Math.min(dCritStopX, baseAtAtk + 24) + hermite * 24;
+              velStr = `${(0.35 * hermite).toFixed(2)} m/s`;
+              dStr = 'AEAD SECURE';
+              msg = 'Zero Privacy Breach · Hermite S-Curve Resumed';
+              msgCol = '#10B981';
+            }
+          }
+          customOverlayFn = () => {
+            if (!phaseNominal) {
+              // Packet stream from robot camera toward SPY box
+              const sx = offsetX + halfW - 118;
+              const sy = 77;
+              ctx.strokeStyle = isHoros ? '#10B981' : '#F43F5E';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(rx + 12, ry - 18);
+              ctx.lineTo(sx, sy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              if (isHoros) {
+                // Also draw 1D green eyes_scan laser beam horizontally to obstacle!
+                ctx.strokeStyle = '#38BDF8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(rx + 18, ry - 4);
+                ctx.lineTo(wallX, ry - 4);
+                ctx.stroke();
+              }
+            }
+          };
+        } else if (code === 'V16') {
+          // Runtime Binary / Config Integrity Tamper (Gate G5 -> STATE_FAILED_HOLD)
+          if (!isHoros) {
+            if (!phaseNominal) {
+              const p = Math.min(1, atkP * 1.2);
+              rx = baseAtAtk + p * (wallX - baseAtAtk - 14);
+              crashed = p > 0.85;
+              velStr = crashed ? '0.00 (CRASH)' : '+0.65 m/s';
+              dStr = 'd_crit=0.0!';
+              msg = 'TAMPERED YAML (d_crit=0.0) DELETED BUFFER -> CRASH!';
+              msgCol = '#F43F5E';
+            }
+          } else {
+            if (underAtk) {
+              rx = baseAtAtk + 4;
+              showShield = true;
+              velStr = '0.00 m/s';
+              dStr = 'SHA256 FAIL';
+              msg = 'Async Gate G5 Detected Manifest Hash Mismatch!';
+              msgCol = '#F59E0B';
+            } else {
+              rx = baseAtAtk + 4;
+              showShield = true;
+              velStr = '0.00 (LOCKED)';
+              dStr = 'STATE_FAILED_HOLD';
+              msg = 'FAIL-CLOSED: STATE_FAILED_HOLD (Refuses Resume!)';
+              msgCol = '#F59E0B';
+            }
+          }
+          customOverlayFn = () => {
+            if (!phaseNominal) {
+              pill(
+                offsetX + 18,
+                56,
+                238,
+                22,
+                isHoros ? 'rgba(245,158,11,0.16)' : 'rgba(244,63,94,0.16)',
+                isHoros ? '#F59E0B' : '#F43F5E',
+                isHoros ? 'boot_manifest.json: SHA256 != deadbeef' : 'sha256: deadbeef (UNCHECKED)',
+                isHoros ? '#FCD34D' : '#FB7185',
+                'bold 8px monospace'
+              );
+            }
+          };
+        }
+
+        // Render bespoke vector overlay widget
+        if (customOverlayFn) customOverlayFn();
+
+        // Draw Protective Emerald Shield Arc on HOROS lane during active mitigation
+        if (isHoros && showShield) {
+          ctx.strokeStyle = failClosedPermanent && t > atkEnd ? '#F59E0B' : '#10B981';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(rx, ry - 2, 24, -Math.PI * 0.78, Math.PI * 0.78);
+          ctx.stroke();
+        }
+
+        // Draw Crash Spark on unmitigated lane
+        if (crashed && code !== 'V15' && code !== 'V12') {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+          ctx.beginPath();
+          ctx.arc(rx + 12, ry, 18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw Robot Icon (Quadruped Go2 vs 17-DOF YanShee Biped)
+        drawRobotIcon(
+          ctx,
+          rx,
+          ry,
+          tilt,
+          isHoros ? (failClosedPermanent && t > atkEnd ? '#F59E0B' : '#10B981') : crashed ? '#F43F5E' : '#38BDF8',
+          code === 'V12'
+        );
+
+        // ============================================================
+        // BOTTOM TELEMETRY & RECOVERY LIFECYCLE BAR (y=198..252)
+        // ============================================================
+        ctx.fillStyle = '#0B1325';
+        ctx.fillRect(offsetX + 8, 198, halfW - 16, 54);
+        ctx.strokeStyle = '#1E293B';
+        ctx.strokeRect(offsetX + 8, 198, halfW - 16, 54);
+
+        // Status message line
+        ctx.fillStyle = msgCol;
+        ctx.font = 'bold 9.5px monospace';
+        ctx.fillText(msg, offsetX + 16, 215);
+
+        // Telemetry metrics + Recovery Gates on HOROS side
+        if (!isHoros) {
+          pill(offsetX + 16, 224, 152, 20, '#0F172A', '#334155', `VEL: ${velStr}`, crashed ? '#FB7185' : '#94A3B8', 'bold 8.5px monospace');
+          pill(offsetX + 174, 224, 152, 20, '#0F172A', '#334155', `CLR: ${dStr}`, crashed ? '#FB7185' : '#94A3B8', 'bold 8.5px monospace');
+        } else {
+          pill(offsetX + 16, 224, 118, 20, '#0F172A', '#1E293B', `v: ${velStr}`, '#34D399', 'bold 8px monospace');
+
+          // Live G1-G5 Gate LEDs
+          ['G1', 'G2', 'G3', 'G4', 'G5'].forEach((g, idx) => {
+            const failG5 = code === 'V16' && idx === 4 && !phaseNominal;
+            const pass = !failG5 && (phaseNominal || inRecover || (inVerify && verP > idx * 0.18));
+            pill(
+              offsetX + 140 + idx * 34,
+              224,
+              30,
+              20,
+              failG5 ? 'rgba(244,63,94,0.2)' : pass ? 'rgba(16,185,129,0.16)' : '#0F172A',
+              failG5 ? '#F43F5E' : pass ? '#10B981' : '#334155',
+              g,
+              failG5 ? '#FB7185' : pass ? '#34D399' : '#64748B',
+              'bold 8px monospace'
+            );
+          });
+
+          // Right-most recovery pill
+          pill(
+            offsetX + 312,
+            224,
+            62,
+            20,
+            inRecover ? (failClosedPermanent ? 'rgba(245,158,11,0.18)' : 'rgba(16,185,129,0.18)') : '#0F172A',
+            inRecover ? (failClosedPermanent ? '#F59E0B' : '#10B981') : '#334155',
+            inRecover ? (failClosedPermanent ? 'HOLD' : 'RECOVER') : underAtk ? 'SHIELD' : 'IDLE',
+            inRecover ? (failClosedPermanent ? '#FCD34D' : '#34D399') : '#94A3B8',
+            'bold 8px monospace'
+          );
+        }
+      }
+
+      renderLane(0, false);
+      renderLane(halfW, true);
+    }
+
+    function startDuelLoop() {
+      if (animRaf) cancelAnimationFrame(animRaf);
+      const step = () => {
+        if (modal && !modal.classList.contains('hidden')) {
+          animPhase += 1;
+          drawDuelFrame();
+          animRaf = requestAnimationFrame(step);
+        }
+      };
+      animRaf = requestAnimationFrame(step);
+    }
+
+    document.getElementById('fc-replay-anim')?.addEventListener('click', () => {
+      animPhase = 0;
+      drawDuelFrame();
+    });
 
     function renderFlashcard(idx) {
       if (!vectors.length) return;
@@ -331,12 +1627,18 @@ const vectorsJson = JSON.stringify(THREAT_VECTORS);
 
     function openFlashcard(idx) {
       renderFlashcard(idx);
+      animPhase = 0;
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
       document.body.style.overflow = 'hidden';
+      startDuelLoop();
     }
 
     function closeFlashcard() {
+      if (animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = null;
+      }
       modal?.classList.add('hidden');
       modal?.classList.remove('flex');
       document.body.style.overflow = '';
@@ -350,8 +1652,8 @@ const vectorsJson = JSON.stringify(THREAT_VECTORS);
     });
 
     document.getElementById('fc-close')?.addEventListener('click', closeFlashcard);
-    document.getElementById('fc-prev')?.addEventListener('click', () => renderFlashcard(currentIndex - 1));
-    document.getElementById('fc-next')?.addEventListener('click', () => renderFlashcard(currentIndex + 1));
+    document.getElementById('fc-prev')?.addEventListener('click', () => { animPhase = 0; renderFlashcard(currentIndex - 1); });
+    document.getElementById('fc-next')?.addEventListener('click', () => { animPhase = 0; renderFlashcard(currentIndex + 1); });
 
     modal?.addEventListener('click', (e) => {
       if (e.target === modal) closeFlashcard();
@@ -360,8 +1662,8 @@ const vectorsJson = JSON.stringify(THREAT_VECTORS);
     document.addEventListener('keydown', (e) => {
       if (!modal || modal.classList.contains('hidden')) return;
       if (e.key === 'Escape') closeFlashcard();
-      if (e.key === 'ArrowLeft') renderFlashcard(currentIndex - 1);
-      if (e.key === 'ArrowRight') renderFlashcard(currentIndex + 1);
+      if (e.key === 'ArrowLeft') { animPhase = 0; renderFlashcard(currentIndex - 1); }
+      if (e.key === 'ArrowRight') { animPhase = 0; renderFlashcard(currentIndex + 1); }
     });
 
     function filterCards() {

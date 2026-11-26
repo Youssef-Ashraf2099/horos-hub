@@ -4,6 +4,9 @@ import InteractivePipeline from '../components/InteractivePipeline.astro';
 import SdCbfSimulator from '../components/SdCbfSimulator.astro';
 import ThreatMatrix from '../components/ThreatMatrix.astro';
 import BenchmarkVisualizer from '../components/BenchmarkVisualizer.astro';
+import CryptoKeyFlow from '../components/CryptoKeyFlow.astro';
+import WeightSweeperLab from '../components/WeightSweeperLab.astro';
+import SotaNoveltySection from '../components/SotaNoveltySection.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import {
   SITE_META,
@@ -389,8 +392,17 @@ const eqDeadReckon = renderKatex(
 
       <!-- Interactive SD-CBF Playground -->
       <SdCbfSimulator />
+
+      <!-- HOROS-Sec Boot Key Distribution -->
+      <CryptoKeyFlow />
+
+      <!-- Interactive Risk Engine Weight Sweeper (N=340) -->
+      <WeightSweeperLab />
     </div>
   </section>
+
+  <!-- State-of-the-Art Originality & Novelty -->
+  <SotaNoveltySection />
 
   <!-- Section 3: Cross-Morphology Hardware Testbed -->
   <section id="testbed" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
