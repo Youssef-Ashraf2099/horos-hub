@@ -5,11 +5,17 @@ import Footer from '../components/Footer.astro';
 import { SITE_META } from '../data/horos';
 import { withBase, absoluteUrl } from '../utils/url';
 
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 interface Props {
   title?: string;
   description?: string;
   keywords?: string[];
   ogType?: 'website' | 'article';
+  faqItems?: FaqItem[];
 }
 
 const {
@@ -17,70 +23,94 @@ const {
   description = SITE_META.description,
   keywords = SITE_META.keywords,
   ogType = 'website',
+  faqItems = [],
 } = Astro.props;
 
 const canonicalUrl = Astro.url?.href || absoluteUrl('/');
 const ogImageUrl = absoluteUrl('/images/HOROS.jpg');
 
+const authorSchema = {
+  '@type': 'Person',
+  name: SITE_META.authorName,
+  description: SITE_META.authorHeadline,
+  url: SITE_META.authorPortfolio,
+  sameAs: [SITE_META.authorPortfolio, SITE_META.authorLinkedin, SITE_META.authorGithub],
+  knowsAbout: [
+    'ROS 2 cybersecurity',
+    'Cyber-Physical Systems Security',
+    'Software Engineering',
+    'Systems Engineering',
+    'C++',
+    'Python',
+  ],
+  affiliation: {
+    '@type': 'CollegeOrUniversity',
+    name: SITE_META.institution,
+  },
+};
+
+const graphNodes: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    name: 'HOROS Framework',
+    url: absoluteUrl('/'),
+    description: SITE_META.description,
+    author: { '@type': 'Person', name: SITE_META.authorName },
+  },
+  {
+    '@type': 'SoftwareApplication',
+    name: 'HOROS Framework',
+    alternateName: 'HOROS ROS 2 Intrusion Prevention System',
+    applicationCategory: 'DeveloperApplication, SecurityApplication',
+    operatingSystem: 'Ubuntu 22.04 LTS / ROS 2 Humble',
+    softwareVersion: SITE_META.version,
+    url: absoluteUrl('/'),
+    downloadUrl: SITE_META.repoUrl,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    description: SITE_META.description,
+    keywords: keywords.join(', '),
+    author: authorSchema,
+    citation: `${SITE_META.authorName}, "${SITE_META.thesisTitle}", ${SITE_META.institution}, 2026.`,
+  },
+  {
+    '@type': 'TechArticle',
+    headline: SITE_META.thesisTitle,
+    description: SITE_META.description,
+    author: authorSchema,
+    publisher: {
+      '@type': 'CollegeOrUniversity',
+      name: SITE_META.institution,
+    },
+    datePublished: '2026',
+    keywords: keywords.join(', '),
+    about: [
+      'ROS 2 cybersecurity',
+      'ROS 2 intrusion prevention system',
+      'autonomous robot cyber-resilience',
+      'Unitree Go2 security',
+      'UBTech Yanshee',
+      'zero-trust robotics',
+    ],
+  },
+];
+
+if (faqItems.length > 0) {
+  graphNodes.push({
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  });
+}
+
 const structuredData = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      name: 'HOROS Framework',
-      url: absoluteUrl('/'),
-      description: SITE_META.description,
-      author: {
-        '@type': 'Person',
-        name: SITE_META.authorName,
-      },
-    },
-    {
-      '@type': 'SoftwareSourceCode',
-      name: 'HOROS Framework',
-      alternateName: 'HOROS',
-      description: SITE_META.description,
-      version: SITE_META.version,
-      codeRepository: SITE_META.repoUrl,
-      programmingLanguage: ['C++', 'Python'],
-      runtimePlatform: 'ROS 2 Humble (Ubuntu 22.04 LTS)',
-      license: 'https://www.apache.org/licenses/LICENSE-2.0',
-      author: {
-        '@type': 'Person',
-        name: SITE_META.authorName,
-        description: SITE_META.authorHeadline,
-        url: SITE_META.authorPortfolio,
-        sameAs: [SITE_META.authorPortfolio, SITE_META.authorLinkedin, SITE_META.authorGithub],
-        knowsAbout: [
-          'Cybersecurity',
-          'Software Engineering',
-          'Systems Engineering',
-          'ROS 2',
-          'C++',
-          'Python',
-        ],
-        affiliation: {
-          '@type': 'CollegeOrUniversity',
-          name: SITE_META.institution,
-        },
-      },
-      keywords: keywords.join(', '),
-    },
-    {
-      '@type': 'Thesis',
-      name: 'Severity-Aware Adaptive Response and Autonomous Safe Recovery for Robotic Systems under Cyberattack',
-      author: {
-        '@type': 'Person',
-        name: SITE_META.authorName,
-      },
-      sourceOrganization: {
-        '@type': 'CollegeOrUniversity',
-        name: SITE_META.institution,
-      },
-      datePublished: '2026',
-      about: ['ROS 2 cybersecurity', 'robot intrusion prevention', 'HOROS framework'],
-    },
-  ],
+  '@graph': graphNodes,
 };
 ---
 
@@ -99,6 +129,8 @@ const structuredData = {
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0EA5E9" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/plain" title="LLMs Context Summary" href={withBase('/llms.txt')} />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href={withBase('/sitemap.xml')} />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />

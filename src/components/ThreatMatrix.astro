@@ -1,12 +1,23 @@
 ---
 import { THREAT_VECTORS } from '../data/horos';
-import { ShieldAlert, CircleCheck, Search } from '@lucide/astro';
+import {
+  ShieldAlert,
+  CircleCheck,
+  Search,
+  Sparkles,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  Terminal,
+} from '@lucide/astro';
 
 interface Props {
   compact?: boolean;
 }
 
 const { compact = false } = Astro.props;
+const vectorsJson = JSON.stringify(THREAT_VECTORS);
 ---
 
 <div class="space-y-6">
@@ -18,7 +29,7 @@ const { compact = false } = Astro.props;
         data-tier="ALL"
         class="tier-filter-btn rounded-lg border border-sky-500 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-700 transition dark:text-sky-300"
       >
-        All Vectors (13)
+        All Vectors (17)
       </button>
       <button
         type="button"
@@ -41,6 +52,13 @@ const { compact = false } = Astro.props;
       >
         Tier III · Adaptive &amp; Postural (4)
       </button>
+      <button
+        type="button"
+        data-tier="IV"
+        class="tier-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+      >
+        Tier IV · Crypto &amp; Attestation (4)
+      </button>
     </div>
 
     <div class="relative w-full sm:w-64">
@@ -48,30 +66,40 @@ const { compact = false } = Astro.props;
       <input
         id="threat-search-input"
         type="search"
-        placeholder="Filter e.g. V10, LiDAR, ZMP..."
+        placeholder="Filter e.g. V8, Tripwire, HMAC..."
         class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
       />
     </div>
   </div>
 
+  <!-- Cozy Instruction Hint -->
+  <div class="flex items-center gap-2 rounded-xl border border-sky-500/20 bg-sky-500/5 px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300">
+    <Sparkles class="h-3.5 w-3.5 shrink-0 text-sky-500" />
+    <span>Click any attack card below to open its interactive <strong>Flashcard Deep-Dive</strong> (exact risk, concrete defense steps &amp; empirical metrics).</span>
+  </div>
+
   <!-- Threat Cards Grid -->
   <div id="threat-cards-grid" class:list={['grid gap-4', compact ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2']}>
     {
-      THREAT_VECTORS.map((tv) => {
+      THREAT_VECTORS.map((tv, idx) => {
         const tierBadgeClass =
           tv.tier === 'I'
             ? 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300'
             : tv.tier === 'II'
               ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300';
+              : tv.tier === 'III'
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
 
         return (
-          <article
+          <button
+            type="button"
+            data-threat-idx={idx}
             data-threat-tier={tv.tier}
-            data-threat-text={`${tv.code} ${tv.title} ${tv.mitreTag} ${tv.attackMechanism} ${tv.horosDefense}`.toLowerCase()}
-            class="threat-card flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-900/75"
+            data-threat-text={`${tv.code} ${tv.title} ${tv.mitreTag} ${tv.attackMechanism} ${tv.horosDefense} ${tv.flashcard.defenseSteps.join(' ')}`.toLowerCase()}
+            class="threat-card group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-sky-500/60 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-500/40 dark:border-slate-800 dark:bg-slate-900/75 dark:hover:border-sky-400/60"
           >
-            <div>
+            <div class="w-full">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-slate-800 dark:text-sky-300">
@@ -84,7 +112,9 @@ const { compact = false } = Astro.props;
                 <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">{tv.mitreTag}</span>
               </div>
 
-              <h3 class="mt-2.5 text-sm font-bold text-slate-900 dark:text-white">{tv.title}</h3>
+              <h3 class="mt-2.5 text-sm font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-300">
+                {tv.title}
+              </h3>
 
               <p class="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 <ShieldAlert class="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
@@ -92,17 +122,19 @@ const { compact = false } = Astro.props;
               </p>
             </div>
 
-            <div class="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800/80">
+            <div class="mt-3 w-full border-t border-slate-100 pt-3 dark:border-slate-800/80">
               <p class="flex items-start gap-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                 <CircleCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>{tv.horosDefense}</span>
               </p>
-              <div class="mt-2 flex items-center justify-between text-[11px]">
+              <div class="mt-2.5 flex items-center justify-between text-[11px]">
                 <span class="font-mono text-emerald-700 dark:text-emerald-400">{tv.metricImpact}</span>
-                <span class="font-semibold text-slate-500 dark:text-slate-400">{tv.severity}</span>
+                <span class="font-semibold text-sky-600 transition-transform group-hover:translate-x-0.5 dark:text-sky-400">
+                  Flashcard →
+                </span>
               </div>
             </div>
-          </article>
+          </button>
         );
       })
     }
@@ -113,6 +145,120 @@ const { compact = false } = Astro.props;
   </p>
 </div>
 
+<!-- Cozy Interactive Flashcard Modal -->
+<div
+  id="threat-flashcard-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="fc-title"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+>
+  <div class="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-7 dark:border-slate-700/80 dark:bg-slate-900">
+    <!-- Modal Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="fc-code" class="rounded-md bg-sky-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+            V8
+          </span>
+          <span id="fc-tier" class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+            Tier II
+          </span>
+          <span id="fc-mitre" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            T0879
+          </span>
+        </div>
+        <h3 id="fc-title" class="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
+          Sensory Blackout &amp; Context Tampering
+        </h3>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          id="fc-prev"
+          type="button"
+          aria-label="Previous threat flashcard"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        >
+          <ChevronLeft class="h-4 w-4" />
+        </button>
+        <button
+          id="fc-next"
+          type="button"
+          aria-label="Next threat flashcard"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        >
+          <ChevronRight class="h-4 w-4" />
+        </button>
+        <button
+          id="fc-close"
+          type="button"
+          aria-label="Close flashcard"
+          class="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-rose-500 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        >
+          <X class="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Payload Spec Pill -->
+    <div class="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-950 px-3.5 py-2.5 text-xs text-sky-300 dark:border-slate-800">
+      <Terminal class="h-3.5 w-3.5 shrink-0 text-sky-400" />
+      <code id="fc-payload" class="font-mono break-all"></code>
+    </div>
+
+    <!-- Cozy Two-Column Flashcard Body -->
+    <div class="mt-5 grid gap-4 md:grid-cols-[0.95fr_1.35fr]">
+      <!-- Left: Risk & Unmitigated Impact -->
+      <div class="flex flex-col justify-between rounded-xl border border-rose-500/25 bg-rose-50/40 p-4 dark:border-rose-500/25 dark:bg-rose-950/15">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-rose-700 uppercase dark:text-rose-400">
+            <ShieldAlert class="h-3.5 w-3.5" />
+            The Risk (What Happens)
+          </div>
+          <p id="fc-risk" class="mt-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-300"></p>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-rose-500/30 bg-white/80 p-3 dark:bg-slate-950/70">
+          <span class="block text-[10px] font-bold tracking-wider text-rose-600 uppercase dark:text-rose-400">
+            Without HOROS
+          </span>
+          <p id="fc-without" class="mt-0.5 font-mono text-xs font-semibold text-rose-700 dark:text-rose-300"></p>
+        </div>
+      </div>
+
+      <!-- Right: Concrete Step-by-Step Defense -->
+      <div class="flex flex-col justify-between rounded-xl border border-emerald-500/25 bg-emerald-50/40 p-4 dark:border-emerald-500/25 dark:bg-emerald-950/15">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+            <CircleCheck class="h-3.5 w-3.5" />
+            How HOROS Handles It (Concrete Steps)
+          </div>
+          <ol id="fc-steps" class="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200"></ol>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-emerald-500/30 bg-white/80 p-3 dark:bg-slate-950/70">
+          <span class="block text-[10px] font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+            With HOROS (Verified Outcome)
+          </span>
+          <p id="fc-with" class="mt-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Dataset Proof Strip -->
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/80">
+      <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+        <Database class="h-3.5 w-3.5 shrink-0 text-sky-500" />
+        <span id="fc-dataset" class="font-mono text-[11px]"></span>
+      </div>
+      <span id="fc-counter" class="font-mono text-[11px] text-slate-400">1 / 17</span>
+    </div>
+  </div>
+</div>
+
+<script id="horos-vectors-data" type="application/json" set:html={vectorsJson} />
+
 <script is:inline>
   (() => {
     let activeTier = 'ALL';
@@ -120,6 +266,103 @@ const { compact = false } = Astro.props;
     const searchInput = document.getElementById('threat-search-input');
     const cards = document.querySelectorAll('.threat-card');
     const emptyMsg = document.getElementById('threat-empty-msg');
+
+    const rawDataEl = document.getElementById('horos-vectors-data');
+    const vectors = rawDataEl ? JSON.parse(rawDataEl.textContent || '[]') : [];
+
+    const modal = document.getElementById('threat-flashcard-modal');
+    const fcCode = document.getElementById('fc-code');
+    const fcTier = document.getElementById('fc-tier');
+    const fcMitre = document.getElementById('fc-mitre');
+    const fcTitle = document.getElementById('fc-title');
+    const fcPayload = document.getElementById('fc-payload');
+    const fcRisk = document.getElementById('fc-risk');
+    const fcWithout = document.getElementById('fc-without');
+    const fcSteps = document.getElementById('fc-steps');
+    const fcWith = document.getElementById('fc-with');
+    const fcDataset = document.getElementById('fc-dataset');
+    const fcCounter = document.getElementById('fc-counter');
+
+    let currentIndex = 0;
+
+    function renderFlashcard(idx) {
+      if (!vectors.length) return;
+      currentIndex = (idx + vectors.length) % vectors.length;
+      const v = vectors[currentIndex];
+      if (!v) return;
+
+      if (fcCode) fcCode.textContent = v.code;
+      if (fcTier) fcTier.textContent = v.tierLabel;
+      if (fcMitre) fcMitre.textContent = v.mitreTag;
+      if (fcTitle) fcTitle.textContent = v.title;
+      if (fcPayload) fcPayload.textContent = v.flashcard?.payloadSpec || v.attackMechanism;
+      if (fcRisk) fcRisk.textContent = v.flashcard?.riskBreakdown || v.attackMechanism;
+      if (fcWithout) fcWithout.textContent = v.flashcard?.withoutHoros || 'Unmitigated collision / drift';
+      if (fcWith) fcWith.textContent = v.flashcard?.withHoros || v.metricImpact;
+      if (fcDataset) fcDataset.textContent = v.flashcard?.datasetStat || v.metricImpact;
+      if (fcCounter) fcCounter.textContent = `${currentIndex + 1} / ${vectors.length}`;
+
+      if (fcSteps) {
+        fcSteps.innerHTML = '';
+        const steps = v.flashcard?.defenseSteps || [v.horosDefense];
+        steps.forEach((stepText, i) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2';
+          const num = document.createElement('span');
+          num.className = 'mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[10px] font-bold text-white';
+          num.textContent = String(i + 1);
+          const span = document.createElement('span');
+          const colonIdx = stepText.indexOf(':');
+          if (colonIdx > 0 && colonIdx < 45) {
+            const strong = document.createElement('strong');
+            strong.className = 'text-slate-900 dark:text-white';
+            strong.textContent = stepText.slice(0, colonIdx + 1);
+            span.appendChild(strong);
+            span.appendChild(document.createTextNode(stepText.slice(colonIdx + 1)));
+          } else {
+            span.textContent = stepText;
+          }
+          li.appendChild(num);
+          li.appendChild(span);
+          fcSteps.appendChild(li);
+        });
+      }
+    }
+
+    function openFlashcard(idx) {
+      renderFlashcard(idx);
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFlashcard() {
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = parseInt(card.getAttribute('data-threat-idx') || '0', 10);
+        openFlashcard(idx);
+      });
+    });
+
+    document.getElementById('fc-close')?.addEventListener('click', closeFlashcard);
+    document.getElementById('fc-prev')?.addEventListener('click', () => renderFlashcard(currentIndex - 1));
+    document.getElementById('fc-next')?.addEventListener('click', () => renderFlashcard(currentIndex + 1));
+
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeFlashcard();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeFlashcard();
+      if (e.key === 'ArrowLeft') renderFlashcard(currentIndex - 1);
+      if (e.key === 'ArrowRight') renderFlashcard(currentIndex + 1);
+    });
 
     function filterCards() {
       const q = (searchInput?.value || '').trim().toLowerCase();

@@ -1,0 +1,35 @@
+# HOROS Framework (v1.2.3)
+
+> Open-source ROS 2 Humble cyber-resilience, intrusion prevention system (IPS), and autonomous safe recovery framework in C++ and Python for autonomous robots (Unitree Go2 & UBTech Yanshee).
+
+## Project & Thesis Overview
+- **Framework:** HOROS (v1.2.3) — ROS 2 cybersecurity and cyber-physical systems security middleware
+- **Thesis Title:** Adaptive Cyberattack Response and Safe Recovery for Autonomous Robots
+- **Author:** Youssef Ashraf Salah (Computer Science — Cybersecurity Major, German International University (GIU Cairo))
+- **Supervisors:** Dr. Marwa Zamzam, Prof. Slim Abdennadher
+- **License:** Apache License 2.0
+- **Documentation Hub:** https://Youssef-Ashraf2099.github.io/horos-hub/
+- **Source Repository:** https://github.com/Youssef-Ashraf2099/horos_framework
+- **Creator Portfolio:** https://youssef-ashraf.vercel.app/
+- **LinkedIn:** https://www.linkedin.com/in/youssef-ashraf-5a3167261/
+
+## Abstract
+HOROS acts as a real-time runtime assurance (RTA) co-pilot gateway between robot navigation planners (`/cmd_vel_raw`) and motor actuators (`/{robot}/safe_cmd_vel_sec`). Instead of relying on mission-halting binary emergency stops or context-blind software throttlers, HOROS combines deterministic O(1) risk scoring (`ObservableThreatDetectorNode`, Bounded Dominant-Residual t-Conorm), Sampled-Data Control Barrier Functions (SD-CBF), Zero-Trust sensor plausibility tripwires, gyroscopic anti-toppling (`Step B_gyro`), cryptographic attestation (`HOROS-Sec`: Ed25519, HKDF-SHA256, HMAC-SHA256, ChaCha20-Poly1305), and a 6-State Autonomous Safe Recovery FSM with cubic Hermite S-curve velocity restoration.
+
+## Supported Hardware & Deployment Topologies
+- **Unitree Go2 EDU (Quadruped):** NVIDIA Jetson Orin NX (16 GB RAM), 360° 2D LiDAR, `Go2ActuatorAdapter`, `composed:=false` (decoupled 2-PID mode for ISO 26262 ASIL-D / ISO 3691-4 Freedom From Interference).
+- **UBTech YanShee (17-DOF Biped Humanoid):** Raspberry Pi 3 Model B (1 GB RAM), Chest IR + 6-Axis IMU + Virtual LaserScan bridge, `YansheeActuatorAdapter`, `composed:=true` (`horos_composed_pipeline` zero-copy C++ container saving 42.0% RAM: 61.80 MB vs 106.54 MB).
+
+## Threat Coverage (17 Vectors Across 4 Tiers, V1a–V16)
+- **Tier I (Classic Robotic Threats, V1a–V5):** Velocity surges (+3.0 m/s), steering bias drift, 100–400 Hz flooding DoS, rogue node injection, unauthorized service abuse, DDS disruption.
+- **Tier II (Barrier & Sensory Tampering, V6–V8):** CBF boundary grazing, 25 rad/s resonant chattering, sensory blackout & context tampering.
+- **Tier III (Adaptive Adversaries & Postural Attacks, V9–V12):** 1.5 Hz LiDAR flicker, strategic ON/OFF recovery flapping (AA-2a), compound stealth synergy, 10 rad/s ZMP toppling & pitch/yaw rocking.
+- **Tier IV (Crypto Auth, Replay, Exfiltration & Attestation Probes, V13–V16):** Forged spatial context (`spoofed_context`), packet capture replay & MAC bit-flip (`SeqReplayWindow`), camera stream exfiltration (`ChaCha20-Poly1305` AEAD + RGB pixel shedding), runtime binary/config integrity tamper (`Gate G5` fail-closed `STATE_FAILED_HOLD`).
+
+## Key Pages
+- [Overview & Interactive Simulator](https://Youssef-Ashraf2099.github.io/horos-hub/)
+- [Documentation Home](https://Youssef-Ashraf2099.github.io/horos-hub/docs/)
+- [Dual-Domain Architecture, HOROS-Sec & U-HAL](https://Youssef-Ashraf2099.github.io/horos-hub/docs/architecture/)
+- [17 Threat Vectors (V1a–V16)](https://Youssef-Ashraf2099.github.io/horos-hub/docs/threat-vectors/)
+- [Empirical Benchmarks (N=144 Sim, N=22 Hardware, N=376 Composition)](https://Youssef-Ashraf2099.github.io/horos-hub/docs/benchmarks/)
+- [ROS 2 Humble Quickstart & BibTeX](https://Youssef-Ashraf2099.github.io/horos-hub/docs/quickstart/)

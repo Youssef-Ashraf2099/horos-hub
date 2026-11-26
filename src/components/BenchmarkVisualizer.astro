@@ -1,59 +1,84 @@
 ---
 import {
+  DATASET_KPI_CARDS,
   PRESENTATION_HIGHLIGHTS,
-  GO2_BENCHMARK_ROWS,
-  YANSHEE_SIM_BENCHMARK_ROWS,
+  CRYPTO_FULL_COHORT_METRICS,
+  ABUSIVE_STRESS_COHORTS,
+  COMPOSITION_BENCHMARK_ROWS,
   PHYSICAL_YANSHEE_STATS,
+  THESIS_FIGURES,
 } from '../data/horos';
-import { ChartColumn, Cpu, Activity } from '@lucide/astro';
+import { withBase } from '../utils/url';
+import { Image, Database, ShieldCheck } from '@lucide/astro';
 ---
 
 <div class="space-y-8">
-  <!-- Interactive Benchmark Tables -->
+  <!-- Cozy Top KPI Synthesis Strip (from docs/datasets/*.csv & thesis) -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      DATASET_KPI_CARDS.map((kpi) => (
+        <div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/80">
+          <span class="font-mono text-2xl font-extrabold text-sky-600 dark:text-sky-400">{kpi.value}</span>
+          <h3 class="mt-1 text-sm font-bold text-slate-900 dark:text-white">{kpi.label}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{kpi.detail}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Cozy Tabbed Dataset Explorer -->
   <div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900/80">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
-          144 Simulation Trials · 22 Live Hardware Runs
-        </span>
+        <div class="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+          <Database class="h-3.5 w-3.5" />
+          26 Empirical CSV Datasets · 1,641+ Sim &amp; 120 Real Runs
+        </div>
         <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
-          Empirical Benchmark Suite
+          Cozy Dataset Explorer
         </h3>
       </div>
 
-      <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Benchmark Datasets">
+      <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Empirical Dataset Cohorts">
         <button
           type="button"
           data-bench-tab="highlights"
           class="bench-tab-btn rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition"
         >
-          Highlights
+          Overview
         </button>
         <button
           type="button"
-          data-bench-tab="go2"
+          data-bench-tab="cohorts"
           class="bench-tab-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
-          Go2 Sim (N=79)
+          Sim &amp; Crypto (N=1,319)
         </button>
         <button
           type="button"
-          data-bench-tab="yanshee-sim"
+          data-bench-tab="abusive"
           class="bench-tab-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
-          YanShee Sim (N=72)
+          Abusive Stress (N=1,020)
         </button>
         <button
           type="button"
-          data-bench-tab="yanshee-real"
+          data-bench-tab="composition"
           class="bench-tab-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
-          Physical RPi 3 (N=22)
+          Composition (N=376)
+        </button>
+        <button
+          type="button"
+          data-bench-tab="hardware"
+          class="bench-tab-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+        >
+          Physical RPi 3 (N=120)
         </button>
       </div>
     </div>
 
-    <!-- Tab 1: Presentation Highlights -->
+    <!-- Tab 1: Executive Overview -->
     <div id="bench-panel-highlights" class="bench-panel mt-5 overflow-x-auto">
       <table class="w-full min-w-[600px] border-collapse text-left text-sm">
         <thead>
@@ -78,34 +103,40 @@ import { ChartColumn, Cpu, Activity } from '@lucide/astro';
         </tbody>
       </table>
       <p class="mt-4 rounded-xl border border-sky-500/25 bg-sky-500/5 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-        <strong class="text-sky-700 dark:text-sky-300">Key Synthesis:</strong> Traditional E-Stops enforce safety at 0% mission availability, while heuristic throttlers keep moving but crash (72–100% collision rate). HOROS achieves zero collisions, zero biped falls, and 50–60% uninterrupted mission progress.
+        <strong class="text-sky-700 dark:text-sky-300">Dataset Synthesis:</strong> Across 1,641+ Gazebo trials and 120 live Raspberry Pi 3 hardware runs, static E-Stops collapse mission continuity to <code class="font-mono">0.4%–1.1%</code> while unmitigated BYPASS crashes in up to <code class="font-mono">45.8%</code> of crypto-adversarial Go2 episodes. HOROS maintains <code class="font-mono">0%</code> physical falls and <code class="font-mono">9.8 µs–30.5 µs</code> kernel decision times.
       </p>
     </div>
 
-    <!-- Tab 2: Go2 Sim -->
-    <div id="bench-panel-go2" class="bench-panel mt-5 hidden overflow-x-auto">
+    <!-- Tab 2: Multi-Scenario & HOROS-Sec Crypto Cohorts -->
+    <div id="bench-panel-cohorts" class="bench-panel mt-5 hidden overflow-x-auto">
       <p class="mb-3 text-xs text-slate-600 dark:text-slate-400">
-        Unitree Go2 Quadruped Simulation (<code class="font-mono">N = 79</code> total trials, <code class="font-mono">N = 18</code> core balanced comparison).
+        Aggregated directly from <code class="font-mono">benchmark_summary_*.csv</code> across baseline (13 vectors) and <code class="font-mono">HOROS-Sec</code> crypto-authenticated (17 vectors, <code class="font-mono">V1a–V16</code>) runs.
       </p>
-      <table class="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
+      <table class="w-full min-w-[760px] border-collapse text-left text-xs">
         <thead>
-          <tr class="border-b border-slate-200 text-xs tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
-            <th class="py-3 pr-3 font-semibold">Evaluation Dimension</th>
-            <th class="px-3 py-3 font-semibold">BYPASS</th>
-            <th class="px-3 py-3 font-semibold">STATIC (E-Stop)</th>
-            <th class="px-3 py-3 font-semibold">DYNAMIC</th>
-            <th class="pl-3 py-3 font-semibold text-emerald-600 dark:text-emerald-400">ADAPTIVE (HOROS)</th>
+          <tr class="border-b border-slate-200 tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
+            <th class="py-2.5 pr-3 font-semibold">Dataset Cohort</th>
+            <th class="px-2.5 py-2.5 font-semibold text-emerald-600 dark:text-emerald-400">ADAPTIVE Coll.</th>
+            <th class="px-2.5 py-2.5 font-semibold">BYPASS Coll.</th>
+            <th class="px-2.5 py-2.5 font-semibold">DYNAMIC Coll.</th>
+            <th class="px-2.5 py-2.5 font-semibold">STATIC TC</th>
+            <th class="px-2.5 py-2.5 font-semibold text-sky-600 dark:text-sky-400">ADAPTIVE TC</th>
+            <th class="px-2.5 py-2.5 font-semibold">Kernel t_select</th>
+            <th class="pl-2.5 py-2.5 font-semibold">Crypto / Balance</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
           {
-            GO2_BENCHMARK_ROWS.map((r) => (
+            CRYPTO_FULL_COHORT_METRICS.map((row) => (
               <tr class="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-3 pr-3 font-semibold text-slate-900 dark:text-white">{r.dimension}</td>
-                <td class="px-3 py-3 font-mono text-xs text-slate-600 dark:text-slate-400">{r.bypass}</td>
-                <td class="px-3 py-3 font-mono text-xs text-slate-600 dark:text-slate-400">{r.staticMode}</td>
-                <td class="px-3 py-3 font-mono text-xs text-amber-600 dark:text-amber-400">{r.dynamicMode}</td>
-                <td class="pl-3 py-3 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">{r.adaptiveHoros}</td>
+                <td class="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{row.dataset}</td>
+                <td class="px-2.5 py-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">{row.adaptiveColl}</td>
+                <td class="px-2.5 py-2.5 font-mono text-rose-600 dark:text-rose-400">{row.bypassColl}</td>
+                <td class="px-2.5 py-2.5 font-mono text-amber-600 dark:text-amber-400">{row.dynamicColl}</td>
+                <td class="px-2.5 py-2.5 font-mono text-slate-500 dark:text-slate-400">{row.staticTc}</td>
+                <td class="px-2.5 py-2.5 font-mono font-bold text-sky-600 dark:text-sky-400">{row.adaptiveTc}</td>
+                <td class="px-2.5 py-2.5 font-mono text-slate-700 dark:text-slate-300">{row.kernelLat}</td>
+                <td class="pl-2.5 py-2.5 font-mono text-emerald-700 dark:text-emerald-300">{row.cryptoVerify}</td>
               </tr>
             ))
           }
@@ -113,30 +144,34 @@ import { ChartColumn, Cpu, Activity } from '@lucide/astro';
       </table>
     </div>
 
-    <!-- Tab 3: YanShee Sim -->
-    <div id="bench-panel-yanshee-sim" class="bench-panel mt-5 hidden overflow-x-auto">
+    <!-- Tab 3: Abusive Stress Benchmarks -->
+    <div id="bench-panel-abusive" class="bench-panel mt-5 hidden overflow-x-auto">
       <p class="mb-3 text-xs text-slate-600 dark:text-slate-400">
-        UBTech YanShee Biped Humanoid Simulation (<code class="font-mono">N = 72</code> matched trials across 4 mitigation modes).
+        Computed from <code class="font-mono">abusive_resilience_benchmark_*.csv</code> (<code class="font-mono">N = 1,020</code> sustained multi-cycle stress tests). Notice under Go2 Abusive Crypto, BYPASS survival drops to <strong>55.9%</strong> while ADAPTIVE HOROS achieves <strong>97.5%</strong> survival and <strong>59.5%</strong> continuity.
       </p>
-      <table class="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
+      <table class="w-full min-w-[700px] border-collapse text-left text-xs">
         <thead>
-          <tr class="border-b border-slate-200 text-xs tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
-            <th class="py-3 pr-3 font-semibold">Evaluation Dimension</th>
-            <th class="px-3 py-3 font-semibold">BYPASS</th>
-            <th class="px-3 py-3 font-semibold">STATIC (E-Stop)</th>
-            <th class="px-3 py-3 font-semibold">DYNAMIC</th>
-            <th class="pl-3 py-3 font-semibold text-emerald-600 dark:text-emerald-400">ADAPTIVE (HOROS)</th>
+          <tr class="border-b border-slate-200 tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
+            <th class="py-2.5 pr-3 font-semibold">Abusive Stress Cohort</th>
+            <th class="px-3 py-2.5 font-semibold">BYPASS Survival</th>
+            <th class="px-3 py-2.5 font-semibold">DYNAMIC Survival</th>
+            <th class="px-3 py-2.5 font-semibold">STATIC Survival</th>
+            <th class="px-3 py-2.5 font-semibold text-emerald-600 dark:text-emerald-400">HOROS Survival</th>
+            <th class="px-3 py-2.5 font-semibold text-sky-600 dark:text-sky-400">HOROS Mean TC</th>
+            <th class="pl-3 py-2.5 font-semibold">Latency</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
           {
-            YANSHEE_SIM_BENCHMARK_ROWS.map((r) => (
+            ABUSIVE_STRESS_COHORTS.map((r) => (
               <tr class="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-3 pr-3 font-semibold text-slate-900 dark:text-white">{r.dimension}</td>
-                <td class="px-3 py-3 font-mono text-xs text-slate-600 dark:text-slate-400">{r.bypass}</td>
-                <td class="px-3 py-3 font-mono text-xs text-slate-600 dark:text-slate-400">{r.staticMode}</td>
-                <td class="px-3 py-3 font-mono text-xs text-amber-600 dark:text-amber-400">{r.dynamicMode}</td>
-                <td class="pl-3 py-3 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">{r.adaptiveHoros}</td>
+                <td class="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{r.cohort}</td>
+                <td class="px-3 py-2.5 font-mono text-rose-600 dark:text-rose-400">{r.bypassSurv}</td>
+                <td class="px-3 py-2.5 font-mono text-amber-600 dark:text-amber-400">{r.dynamicSurv}</td>
+                <td class="px-3 py-2.5 font-mono text-slate-600 dark:text-slate-400">{r.staticSurv}</td>
+                <td class="px-3 py-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">{r.adaptiveSurv}</td>
+                <td class="px-3 py-2.5 font-mono font-bold text-sky-600 dark:text-sky-400">{r.adaptiveTc}</td>
+                <td class="pl-3 py-2.5 font-mono text-slate-700 dark:text-slate-300">{r.adaptiveLat}</td>
               </tr>
             ))
           }
@@ -144,10 +179,39 @@ import { ChartColumn, Cpu, Activity } from '@lucide/astro';
       </table>
     </div>
 
-    <!-- Tab 4: Physical Hardware -->
-    <div id="bench-panel-yanshee-real" class="bench-panel mt-5 hidden">
+    <!-- Tab 4: Composition Benchmarks -->
+    <div id="bench-panel-composition" class="bench-panel mt-5 hidden overflow-x-auto">
+      <p class="mb-3 text-xs text-slate-600 dark:text-slate-400">
+        Inter-Process DDS vs. Single-Container Intra-Process Composition (<code class="font-mono">N = 376</code> trials under Linux <code class="font-mono">SCHED_OTHER</code>).
+      </p>
+      <table class="w-full min-w-[640px] border-collapse text-left text-xs">
+        <thead>
+          <tr class="border-b border-slate-200 tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
+            <th class="py-2.5 pr-3 font-semibold">Metric / Dimension</th>
+            <th class="px-3 py-2.5 font-semibold">Inter-Process DDS</th>
+            <th class="px-3 py-2.5 font-semibold text-sky-600 dark:text-sky-400">Composed Container</th>
+            <th class="pl-3 py-2.5 font-semibold text-emerald-600 dark:text-emerald-400">Empirical Gain</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+          {
+            COMPOSITION_BENCHMARK_ROWS.map((row) => (
+              <tr class="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{row.metric}</td>
+                <td class="px-3 py-2.5 font-mono text-slate-600 dark:text-slate-400">{row.interProcess}</td>
+                <td class="px-3 py-2.5 font-mono font-semibold text-sky-600 dark:text-sky-400">{row.intraComposed}</td>
+                <td class="pl-3 py-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">{row.delta}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab 5: Physical Hardware (Raspberry Pi 3B) -->
+    <div id="bench-panel-hardware" class="bench-panel mt-5 hidden">
       <p class="mb-4 text-xs text-slate-600 dark:text-slate-400">
-        Live Physical Deployment on UBTech YanShee with onboard <strong>Raspberry Pi 3 Model B (1 GB RAM)</strong> &amp; external Chest IR sensor (<code class="font-mono">N = 22</code> live runs).
+        Live Physical Deployment on UBTech YanShee with onboard <strong>Raspberry Pi 3 Model B (1 GB RAM)</strong> &amp; external Chest IR + 6-Axis IMU (<code class="font-mono">N = 84</code> baseline + <code class="font-mono">N = 36</code> HOROS-Sec + <code class="font-mono">N = 34</code> abusive crypto runs).
       </p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {
@@ -159,197 +223,87 @@ import { ChartColumn, Cpu, Activity } from '@lucide/astro';
             </div>
           ))
         }
+        <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
+          <span class="text-xs font-medium text-sky-700 dark:text-sky-300">Physical HOROS-Sec Crypto (N=36)</span>
+          <p class="mt-1 font-mono text-2xl font-extrabold text-sky-600 dark:text-sky-400">41.1 µs / 0% Falls</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">813 forged MACs &amp; 21 replays rejected live on RPi 3 with 0 B camera leak.</p>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Empirical SVG Charts Row -->
-  <div class="grid gap-6 lg:grid-cols-2">
-    <!-- Figure 1: Cross-Domain Radar Synthesis -->
-    <div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[11px] font-mono font-semibold text-sky-600 uppercase dark:text-sky-400">Figure 01 · Sim vs. Real</span>
-          <h4 class="text-base font-bold text-slate-900 dark:text-white">Cross-Domain Resilience Synthesis</h4>
-        </div>
-        <Activity class="h-4 w-4 text-sky-500" />
-      </div>
-      <div class="mt-4 flex justify-center">
-        <svg viewBox="0 0 360 280" class="w-full max-w-sm" role="img" aria-label="Cross-Domain Radar Synthesis Chart comparing Simulation and Real Hardware">
-          <!-- Pentagon Grid Rings -->
-          <g fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1">
-            <polygon points="180,45 270,110 236,215 124,215 90,110" />
-            <polygon points="180,69 248,118 222,197 138,197 112,118" />
-            <polygon points="180,93 225,126 208,179 152,179 135,126" />
-            <polygon points="180,117 203,134 194,161 166,161 157,134" />
-            <line x1="180" y1="140" x2="180" y2="45" />
-            <line x1="180" y1="140" x2="270" y2="110" />
-            <line x1="180" y1="140" x2="236" y2="215" />
-            <line x1="180" y1="140" x2="124" y2="215" />
-            <line x1="180" y1="140" x2="90" y2="110" />
-          </g>
-          <!-- Simulation Polygon (Gazebo) -->
-          <polygon
-            points="180,47 224,125 234,212 134,203 94,111"
-            fill="rgba(14, 165, 233, 0.22)"
-            stroke="#0EA5E9"
-            stroke-width="2.2"
-          />
-          <!-- Physical RPi 3 Polygon -->
-          <polygon
-            points="180,45 233,122 230,208 128,210 92,110"
-            fill="rgba(16, 185, 129, 0.20)"
-            stroke="#10B981"
-            stroke-width="2.2"
-          />
-          <!-- Axis Labels -->
-          <g class="fill-slate-700 text-[10px] font-semibold dark:fill-slate-300" text-anchor="middle">
-            <text x="180" y="33">Safety (0% Crash)</text>
-            <text x="308" y="112">Continuity</text>
-            <text x="255" y="233">Latency (&lt;10µs)</text>
-            <text x="102" y="233">Memory (RPi 3)</text>
-            <text x="52" y="112">Balance</text>
-          </g>
-        </svg>
-      </div>
-      <div class="mt-2 flex items-center justify-center gap-5 text-xs">
-        <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-          <span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span> Gazebo Sim (N=144)
-        </span>
-        <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-          <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Physical RPi 3 (N=22)
-        </span>
-      </div>
-    </div>
-
-    <!-- Figure 2: Synchronized Attack & Recovery Timeline -->
-    <div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[11px] font-mono font-semibold text-amber-600 uppercase dark:text-amber-400">Figure 02 · Telemetry Profile</span>
-          <h4 class="text-base font-bold text-slate-900 dark:text-white">Attack Detection, Clamp &amp; S-Curve Recovery</h4>
-        </div>
-        <Cpu class="h-4 w-4 text-amber-500" />
-      </div>
-      <div class="mt-4">
-        <svg viewBox="0 0 420 220" class="w-full" role="img" aria-label="Synchronized velocity and recovery timeline under cyberattack">
-          <!-- Shaded Attack Window -->
-          <rect x="115" y="22" width="145" height="156" rx="4" fill="rgba(244, 63, 94, 0.12)" />
-          <text x="187" y="36" text-anchor="middle" class="fill-rose-600 text-[9px] font-bold dark:fill-rose-400">ACTIVE CYBERATTACK</text>
-
-          <!-- Shaded Recovery Window -->
-          <rect x="260" y="22" width="75" height="156" rx="4" fill="rgba(245, 158, 11, 0.12)" />
-          <text x="297" y="36" text-anchor="middle" class="fill-amber-600 text-[9px] font-bold dark:fill-amber-400">S-CURVE (~1.2s)</text>
-
-          <!-- Axes -->
-          <line x1="40" y1="178" x2="400" y2="178" stroke="currentColor" class="text-slate-300 dark:text-slate-700" stroke-width="1.2" />
-          <line x1="40" y1="22" x2="40" y2="178" stroke="currentColor" class="text-slate-300 dark:text-slate-700" stroke-width="1.2" />
-
-          <!-- Malicious /cmd_vel dashed line (+3.0 m/s spike) -->
-          <polyline
-            fill="none"
-            stroke="#F43F5E"
-            stroke-width="2"
-            stroke-dasharray="4 3"
-            points="40,120 115,120 120,45 255,45 260,120 400,120"
-          />
-
-          <!-- HOROS Safe SD-CBF + S-Curve Output -->
-          <path
-            d="M40,120 L115,120 C122,120 128,142 145,142 L255,142 C275,142 295,120 335,120 L400,120"
-            fill="none"
-            stroke="#10B981"
-            stroke-width="2.8"
-          />
-
-          <!-- Labels -->
-          <text x="46" y="112" class="fill-slate-500 text-[9px] dark:fill-slate-400">Nominal</text>
-          <text x="187" y="60" text-anchor="middle" class="fill-rose-500 text-[9px] font-mono">Injected +3.0 m/s</text>
-          <text x="187" y="156" text-anchor="middle" class="fill-emerald-600 text-[9px] font-mono font-semibold dark:fill-emerald-400">SD-CBF Safe Cruise</text>
-          <text x="368" y="112" text-anchor="middle" class="fill-emerald-600 text-[9px] dark:fill-emerald-400">Resumed</text>
-          <text x="220" y="200" text-anchor="middle" class="fill-slate-500 text-[9px] dark:fill-slate-400">Time (s) · Inline Decision Latency &lt; 10 µs</text>
-        </svg>
-      </div>
-      <div class="mt-2 flex items-center justify-center gap-5 text-xs">
-        <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-          <span class="h-0.5 w-4 border-t-2 border-dashed border-rose-500"></span> Malicious /cmd_vel
-        </span>
-        <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-          <span class="h-0.5 w-4 bg-emerald-500"></span> HOROS Safe Output
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Figure 3: Cross-Morphology Comparative Bars -->
-  <div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900/80">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+  <!-- Cozy Interactive Thesis Figure Gallery (Real Publication Plots) -->
+  <div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900/80">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
       <div>
-        <span class="text-[11px] font-mono font-semibold text-emerald-600 uppercase dark:text-emerald-400">Figure 03 · Cross-Morphology Study</span>
-        <h4 class="text-base font-bold text-slate-900 dark:text-white">
-          Task Continuity vs. Collision Rate Across Mitigation Modes
-        </h4>
+        <div class="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-amber-600 uppercase dark:text-amber-400">
+          <Image class="h-3.5 w-3.5" />
+          Publication-Grade Thesis Figures
+        </div>
+        <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+          Visual Analysis Gallery (Select Any Plot)
+        </h3>
       </div>
-      <ChartColumn class="h-4 w-4 text-emerald-500" />
+
+      <div class="flex flex-wrap gap-1.5">
+        {
+          THESIS_FIGURES.map((fig, idx) => (
+            <button
+              type="button"
+              data-fig-idx={idx}
+              class:list={[
+                'fig-pill-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition',
+                idx === 0
+                  ? 'bg-sky-600 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+              ]}
+            >
+              {fig.label}
+            </button>
+          ))
+        }
+      </div>
     </div>
 
-    <div class="mt-5 grid gap-6 md:grid-cols-2">
-      <!-- Crash-Free Continuity -->
-      <div class="space-y-3">
-        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Crash-Free Task Continuity (Higher is Better)</p>
-        <div class="space-y-2 text-xs">
-          <div>
-            <div class="flex justify-between font-mono"><span>BYPASS / STATIC E-Stop</span><span>0.0%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-0 rounded-full bg-slate-400"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono"><span>DYNAMIC Heuristic (Go2 / YanShee)</span><span>12.1% – 15.8%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[15%] rounded-full bg-amber-500"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono font-bold text-sky-600 dark:text-sky-400"><span>HOROS Go2 Sim (N=18)</span><span>40.0%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[40%] rounded-full bg-sky-500"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono font-bold text-sky-600 dark:text-sky-400"><span>HOROS YanShee Sim (N=18)</span><span>49.7%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[50%] rounded-full bg-sky-500"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono font-bold text-emerald-600 dark:text-emerald-400"><span>HOROS Physical RPi 3 (N=22)</span><span>58.4%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[58.4%] rounded-full bg-emerald-500"></div></div>
-          </div>
-        </div>
+    <div class="mt-5 grid items-center gap-6 lg:grid-cols-[1.45fr_0.55fr]">
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-800">
+        <img
+          id="fig-gallery-img"
+          src={withBase(THESIS_FIGURES[0].file)}
+          alt={THESIS_FIGURES[0].title}
+          class="mx-auto max-h-[440px] w-full rounded-lg object-contain"
+          loading="lazy"
+        />
       </div>
 
-      <!-- Collision / Topple Rate -->
-      <div class="space-y-3">
-        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Collision &amp; Fall Risk Under Attack (Lower is Better)</p>
-        <div class="space-y-2 text-xs">
-          <div>
-            <div class="flex justify-between font-mono text-rose-600 dark:text-rose-400"><span>BYPASS Collisions (Go2 / YanShee)</span><span>100.0%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-full rounded-full bg-rose-500"></div></div>
+      <div class="space-y-4">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+          <span id="fig-gallery-badge" class="font-mono text-[11px] font-bold text-sky-600 uppercase dark:text-sky-400">
+            Figure 1 of {THESIS_FIGURES.length}
+          </span>
+          <h4 id="fig-gallery-title" class="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
+            {THESIS_FIGURES[0].title}
+          </h4>
+          <p id="fig-gallery-caption" class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            {THESIS_FIGURES[0].caption}
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+          <div class="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400">
+            <ShieldCheck class="h-3.5 w-3.5" />
+            Verified From Raw Thesis Datasets
           </div>
-          <div>
-            <div class="flex justify-between font-mono text-rose-600 dark:text-rose-400"><span>BYPASS Biped Topple Falls</span><span>88.9%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[88.9%] rounded-full bg-rose-500"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono text-amber-600 dark:text-amber-400"><span>DYNAMIC Heuristic Collisions</span><span>66.7% – 72.2%</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[70%] rounded-full bg-amber-500"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono font-bold text-emerald-600 dark:text-emerald-400"><span>HOROS YanShee Sim &amp; Physical Collisions</span><span>0.0% (0/40)</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[1%] rounded-full bg-emerald-500"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-mono font-bold text-emerald-600 dark:text-emerald-400"><span>HOROS Biped Topple Falls (All Modes)</span><span>0.0% (0/40)</span></div>
-            <div class="mt-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full w-[1%] rounded-full bg-emerald-500"></div></div>
-          </div>
+          <p class="mt-1">
+            Every figure above is generated directly from the logged CSV traces in <code class="font-mono text-[11px]">docs/datasets/</code> and included in the thesis manuscript.
+          </p>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<script id="horos-figures-data" type="application/json" set:html={JSON.stringify(THESIS_FIGURES.map((f) => ({ ...f, resolvedSrc: withBase(f.file) })))} />
 
 <script is:inline>
   (() => {
@@ -371,6 +325,36 @@ import { ChartColumn, Cpu, Activity } from '@lucide/astro';
 
         panels.forEach((p) => p.classList.add('hidden'));
         document.getElementById(`bench-panel-${target}`)?.classList.remove('hidden');
+      });
+    });
+
+    // Figure Gallery Switcher
+    const figDataEl = document.getElementById('horos-figures-data');
+    const figs = figDataEl ? JSON.parse(figDataEl.textContent || '[]') : [];
+    const figBtns = document.querySelectorAll('.fig-pill-btn');
+    const figImg = document.getElementById('fig-gallery-img');
+    const figBadge = document.getElementById('fig-gallery-badge');
+    const figTitle = document.getElementById('fig-gallery-title');
+    const figCaption = document.getElementById('fig-gallery-caption');
+
+    figBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-fig-idx') || '0', 10);
+        const f = figs[idx];
+        if (!f) return;
+
+        figBtns.forEach((b) => {
+          b.className = 'fig-pill-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        });
+        btn.className = 'fig-pill-btn rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white transition';
+
+        if (figImg) {
+          figImg.setAttribute('src', f.resolvedSrc);
+          figImg.setAttribute('alt', f.title);
+        }
+        if (figBadge) figBadge.textContent = `Figure ${idx + 1} of ${figs.length}`;
+        if (figTitle) figTitle.textContent = f.title;
+        if (figCaption) figCaption.textContent = f.caption;
       });
     });
   })();

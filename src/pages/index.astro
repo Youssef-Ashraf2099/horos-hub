@@ -13,6 +13,7 @@ import {
   HARDWARE_TESTBEDS,
   QUICKSTART_STEPS,
   BIBTEX_CITATION,
+  FAQ_ITEMS,
 } from '../data/horos';
 import { withBase } from '../utils/url';
 import { renderKatex } from '../utils/math';
@@ -32,6 +33,7 @@ import {
   Globe,
   User,
   ExternalLink,
+  CircleQuestionMark,
 } from '@lucide/astro';
 
 const eqStopping = renderKatex(String.raw`v T_s + \frac{v^2}{2 a_{\text{phys}}} \le h_{\text{eff}}`, false);
@@ -49,7 +51,7 @@ const eqDeadReckon = renderKatex(
 );
 ---
 
-<BaseLayout title={SITE_META.title} description={SITE_META.description}>
+<BaseLayout title={SITE_META.title} description={SITE_META.description} faqItems={FAQ_ITEMS}>
   <!-- Hero Section -->
   <section class="relative overflow-hidden border-b border-slate-200/80 bg-cyber-grid dark:border-slate-800/80">
     <div class="hero-radial-glow pointer-events-none absolute inset-0"></div>
@@ -98,7 +100,11 @@ const eqDeadReckon = renderKatex(
             </span>
           </h1>
 
-          <blockquote class="mt-6 border-l-4 border-sky-500 pl-4 text-base italic leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
+          <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+            An open-source <strong class="text-slate-900 dark:text-white">C++ robotics security framework</strong> and <strong class="text-slate-900 dark:text-white">ROS 2 intrusion prevention system (IPS)</strong> delivering real-time anomaly detection, DDS security, zero-trust sensor spoofing defense, and autonomous safe recovery on <strong class="text-slate-900 dark:text-white">Unitree Go2</strong> and <strong class="text-slate-900 dark:text-white">UBTech Yanshee</strong>.
+          </p>
+
+          <blockquote class="mt-5 border-l-4 border-sky-500 pl-4 text-base italic leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
             “{SITE_META.quote}”
           </blockquote>
 
@@ -198,7 +204,7 @@ const eqDeadReckon = renderKatex(
               </div>
               <div class="mt-3 flex items-center justify-between border-t border-slate-200/80 pt-3 text-[11px] font-mono text-slate-600 dark:border-slate-800 dark:text-slate-300">
                 <span>ROS 2 Humble · C++ / Python</span>
-                <span class="font-semibold text-emerald-700 dark:text-emerald-400">144 Sim · 22 Physical Runs</span>
+                <span class="font-semibold text-emerald-700 dark:text-emerald-400">1,641+ Sim · 120 Real Runs</span>
               </div>
             </div>
           </div>
@@ -446,19 +452,19 @@ const eqDeadReckon = renderKatex(
     </div>
   </section>
 
-  <!-- Section 4: 13 Threat Vectors -->
+  <!-- Section 4: 17 Threat Vectors -->
   <section id="threat-vectors" class="border-y border-slate-200/80 bg-slate-50/70 py-16 dark:border-slate-800/80 dark:bg-slate-900/35">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div class="max-w-3xl">
           <span class="text-xs font-bold tracking-wider text-sky-600 uppercase dark:text-sky-400">
-            Adversarial Evaluation
+            Adversarial Evaluation · Cyber-Physical Systems Security
           </span>
           <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            The 13 Canonical Cyber Threat Vectors
+            The 17 Canonical Cyber Threat Vectors (V1a–V16)
           </h2>
           <p class="mt-3 text-base text-slate-600 dark:text-slate-300">
-            Organized across three progressive adversarial tiers and aligned with MITRE ATT&amp;CK for ICS / Mobile Robotics—from flooding DoS to ZMP toppling resonance.
+            Organized across four progressive adversarial tiers aligned with MITRE ATT&amp;CK for ICS / Robotics—testing robotic attack mitigation, sensor spoofing defense, ROS 2 node isolation, and cryptographic integrity.
           </p>
         </div>
         <a
@@ -485,7 +491,7 @@ const eqDeadReckon = renderKatex(
           Simulation &amp; Real-Hardware Benchmarks
         </h2>
         <p class="mt-3 text-base text-slate-600 dark:text-slate-300">
-          144 systematic Gazebo trials and 22 physical UBTech YanShee experiments prove safety, balance preservation, and microsecond overhead.
+          Over 1,641 closed-loop Gazebo trials (1,063 baseline + 578 HOROS-Sec crypto) and 120 live UBTech Yanshee hardware experiments prove Unitree Go2 security, zero-trust robotics safety, and microsecond runtime security overhead.
         </p>
       </div>
       <a
@@ -498,6 +504,35 @@ const eqDeadReckon = renderKatex(
     </div>
 
     <BenchmarkVisualizer />
+  </section>
+
+  <!-- Section 5.5: Use Cases, Threat Models & FAQ (SEO + GEO) -->
+  <section id="faq" class="border-t border-slate-200/80 bg-white py-16 dark:border-slate-800/80 dark:bg-slate-950">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+          <CircleQuestionMark class="h-3.5 w-3.5" />
+          Use Cases &amp; Threat Models · FAQ
+        </span>
+        <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Robotics Runtime Security &amp; Deployment Questions
+        </h2>
+        <p class="mt-3 text-base text-slate-600 dark:text-slate-300">
+          Key architectural answers on ROS 2 cybersecurity, Unitree Go2 ROS 2 intrusion prevention, and zero-trust robotics recovery.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        {
+          FAQ_ITEMS.map((item) => (
+            <article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-800 dark:bg-slate-900/75">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">{item.question}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.answer}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
   </section>
 
   <!-- Section 6: Quickstart & Citation -->
@@ -549,10 +584,10 @@ const eqDeadReckon = renderKatex(
               </span>
             </div>
             <h3 class="mt-3 text-xl font-bold text-slate-900 dark:text-white">
-              Bachelor of Science Thesis
+              {SITE_META.thesisTitle}
             </h3>
             <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Originally conceived and developed at the <strong class="text-slate-900 dark:text-white">{SITE_META.institution}</strong> ({SITE_META.faculty}) under the supervision of <strong class="text-slate-900 dark:text-white">{SITE_META.supervisors.join(' and ')}</strong>.
+              Bachelor of Science Thesis (2026) at the <strong class="text-slate-900 dark:text-white">{SITE_META.institution}</strong> ({SITE_META.faculty}) by <strong class="text-slate-900 dark:text-white">{SITE_META.authorName}</strong> under the supervision of <strong class="text-slate-900 dark:text-white">{SITE_META.supervisors.join(' and ')}</strong>.
             </p>
 
             <div class="mt-4">

@@ -56,8 +56,8 @@ const headings = [
   <section id="citation" class="space-y-4">
     <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Academic Citation</h2>
     <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-      Conceived and developed as a Bachelor of Science thesis in Computer Science at the{' '}
-      <strong>{SITE_META.institution}</strong> under the supervision of{' '}
+      Conceived and developed as a Bachelor of Science thesis (<em>{SITE_META.thesisTitle}</em>) in Computer Science (Cybersecurity) at the{' '}
+      <strong>{SITE_META.institution}</strong> by <strong>{SITE_META.authorName}</strong> under the supervision of{' '}
       <strong>{SITE_META.supervisors.join(' and ')}</strong>.
     </p>
     <CodeBlock code={BIBTEX_CITATION} label="citation.bib" lang="bibtex" wrap={true} />

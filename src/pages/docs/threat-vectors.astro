@@ -3,49 +3,56 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 import ThreatMatrix from '../../components/ThreatMatrix.astro';
 
 const headings = [
-  { id: 'taxonomy', label: 'Adversarial Taxonomy' },
-  { id: 'matrix', label: 'Interactive 13-Vector Catalog' },
+  { id: 'taxonomy', label: 'Four-Tier Adversarial Taxonomy' },
+  { id: 'matrix', label: 'Interactive 17-Vector Catalog' },
 ];
 ---
 
 <DocsLayout
-  title="13 Canonical Threat Vectors"
-  description="Comprehensive three-tier adversarial test battery (V1a–V12) aligned with MITRE ATT&CK for Industrial Control Systems and Mobile Robotics."
+  title="17 Threat Vectors (V1a–V16)"
+  description="Four-tier ROS 2 cybersecurity and cyber-physical attack taxonomy (V1a–V16) covering DoS, sensor spoofing defense, zero-trust robotics, and cryptographic attestation."
   currentSlug="/docs/threat-vectors"
   headings={headings}
 >
   <section id="taxonomy" class="space-y-4">
-    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Adversarial Taxonomy</h2>
+    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Four-Tier Adversarial Taxonomy</h2>
     <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-      HOROS is stress-tested against 13 distinct cyber and cyber-physical threat vectors grouped across three progressive tiers:
+      HOROS v1.2.3 is stress-tested against <strong>17 canonical cyber and cyber-physical threat vectors</strong> (<code class="font-mono text-xs">V1a–V16</code>) grouped across four progressive adversarial tiers aligned with MITRE ATT&amp;CK for ICS / Robotics:
     </p>
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
-        <span class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">Tier I (V1a–V5)</span>
+        <span class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">Tier I (V1a–V5) · 6 Vectors</span>
         <h3 class="mt-1 text-sm font-bold text-slate-900 dark:text-white">Classic Robotic Threats</h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          Velocity surges, steering drift, 400 Hz flooding DoS, rogue node injection, service abuse, and DDS dropouts.
+          Velocity surges (+3.0 m/s), steering drift, 400 Hz flooding DoS, rogue node injection, unauthorized service abuse, and DDS disruption.
         </p>
       </div>
       <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-        <span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">Tier II (V6–V8)</span>
+        <span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">Tier II (V6–V8) · 3 Vectors</span>
         <h3 class="mt-1 text-sm font-bold text-slate-900 dark:text-white">Barrier &amp; Sensory Tampering</h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          CBF boundary grazing, 25 rad/s resonant chattering, and sensory blackout / clearance spoofing.
+          CBF boundary grazing, 25 rad/s resonant chattering, and sensory blackout / sensor spoofing defense validation.
         </p>
       </div>
       <div class="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4">
-        <span class="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">Tier III (V9–V12)</span>
+        <span class="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">Tier III (V9–V12) · 4 Vectors</span>
         <h3 class="mt-1 text-sm font-bold text-slate-900 dark:text-white">Adaptive &amp; Postural Attacks</h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          1.5 Hz LiDAR flicker, strategic ON/OFF recovery flapping, compound stealth synergy, and 10 rad/s ZMP toppling.
+          1.5 Hz LiDAR flicker, strategic ON/OFF recovery flapping (AA-2a), compound stealth synergy, and 10 rad/s ZMP biped toppling.
+        </p>
+      </div>
+      <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+        <span class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">Tier IV (V13–V16) · 4 Probes</span>
+        <h3 class="mt-1 text-sm font-bold text-slate-900 dark:text-white">Crypto Auth, Replay &amp; Attestation</h3>
+        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+          Forged spatial context (V13), packet capture replay &amp; MAC bit-flips (V14), ChaCha20-Poly1305 camera wiretapping (V15), and Gate G5 integrity tamper (V16).
         </p>
       </div>
     </div>
   </section>
 
   <section id="matrix" class="space-y-4">
-    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Interactive 13-Vector Catalog</h2>
+    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Interactive 17-Vector Catalog</h2>
     <ThreatMatrix />
   </section>
 </DocsLayout>
