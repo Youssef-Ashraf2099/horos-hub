@@ -48,3 +48,21 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Notify IndexNow (Bing & Copilot instant indexing)
+        run: |
+          sleep 5
+          curl -fsS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{
+              "host": "youssef-ashraf2099.github.io",
+              "key": "8f4e2a9c7b1d4e6f903a5c2e8b7d1a4f",
+              "keyLocation": "https://youssef-ashraf2099.github.io/horos-hub/8f4e2a9c7b1d4e6f903a5c2e8b7d1a4f.txt",
+              "urlList": [
+                "https://youssef-ashraf2099.github.io/horos-hub/",
+                "https://youssef-ashraf2099.github.io/horos-hub/docs/",
+                "https://youssef-ashraf2099.github.io/horos-hub/docs/architecture/",
+                "https://youssef-ashraf2099.github.io/horos-hub/docs/benchmarks/",
+                "https://youssef-ashraf2099.github.io/horos-hub/docs/threat-vectors/",
+                "https://youssef-ashraf2099.github.io/horos-hub/docs/quickstart/"
+              ]
+            }' || echo "IndexNow notification deferred (non-fatal)"

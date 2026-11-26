@@ -20,9 +20,9 @@ const navLinks = [
 ];
 
 function isActive(match: string): boolean {
-  const clean = currentPath.replace(import.meta.env.BASE_URL.replace(/\/+$/, ''), '') || '/';
-  if (match === '/') return clean === '/' || clean === '';
-  return clean === match || (match === '/docs' && clean === '/docs/');
+  const clean = (currentPath.replace(import.meta.env.BASE_URL.replace(/\/+$/, ''), '') || '/').replace(/\/+$/, '') || '/';
+  const normMatch = match.replace(/\/+$/, '') || '/';
+  return clean === normMatch;
 }
 ---
 

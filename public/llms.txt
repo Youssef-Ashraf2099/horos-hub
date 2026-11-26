@@ -28,9 +28,9 @@ HOROS acts as a real-time runtime assurance (RTA) co-pilot gateway between robot
 - **Tier IV (Crypto Auth, Replay, Exfiltration & Attestation Probes, V13–V16):** Forged spatial context (`spoofed_context`), packet capture replay & MAC bit-flip (`SeqReplayWindow`), camera stream exfiltration (`ChaCha20-Poly1305` AEAD + RGB pixel shedding), runtime binary/config integrity tamper (`Gate G5` fail-closed `STATE_FAILED_HOLD`).
 
 ## Key Pages
-- [Overview & Interactive Simulator](https://Youssef-Ashraf2099.github.io/horos-hub/)
-- [Documentation Home](https://Youssef-Ashraf2099.github.io/horos-hub/docs/)
-- [Dual-Domain Architecture, HOROS-Sec & U-HAL](https://Youssef-Ashraf2099.github.io/horos-hub/docs/architecture/)
-- [17 Threat Vectors (V1a–V16)](https://Youssef-Ashraf2099.github.io/horos-hub/docs/threat-vectors/)
-- [Empirical Benchmarks (N=144 Sim, N=22 Hardware, N=376 Composition)](https://Youssef-Ashraf2099.github.io/horos-hub/docs/benchmarks/)
-- [ROS 2 Humble Quickstart & BibTeX](https://Youssef-Ashraf2099.github.io/horos-hub/docs/quickstart/)
+- [Overview & Interactive Simulator](https://youssef-ashraf2099.github.io/horos-hub/)
+- [Documentation Home](https://youssef-ashraf2099.github.io/horos-hub/docs/)
+- [Dual-Domain Architecture, HOROS-Sec & U-HAL](https://youssef-ashraf2099.github.io/horos-hub/docs/architecture/)
+- [17 Threat Vectors (V1a–V16)](https://youssef-ashraf2099.github.io/horos-hub/docs/threat-vectors/)
+- [Empirical Benchmarks (N=144 Sim, N=22 Hardware, N=376 Composition)](https://youssef-ashraf2099.github.io/horos-hub/docs/benchmarks/)
+- [ROS 2 Humble Quickstart & BibTeX](https://youssef-ashraf2099.github.io/horos-hub/docs/quickstart/)
