@@ -7,7 +7,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  site: 'https://Youssef-Ashraf2099.github.io',
+  site: 'https://youssef-ashraf2099.github.io',
   base: '/horos-hub',
   output: 'static',
   markdown: {

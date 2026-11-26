@@ -28,6 +28,8 @@ const {
 
 const canonicalUrl = Astro.url?.href || absoluteUrl('/');
 const ogImageUrl = absoluteUrl('/images/HOROS.jpg');
+const logoUrl = absoluteUrl('/favicon-192.png');
+const siteRootUrl = absoluteUrl('/');
 
 const authorSchema = {
   '@type': 'Person',
@@ -51,31 +53,56 @@ const authorSchema = {
 
 const graphNodes: Record<string, unknown>[] = [
   {
-    '@type': 'WebSite',
+    '@type': 'Organization',
+    '@id': `${siteRootUrl}#organization`,
     name: 'HOROS Framework',
-    url: absoluteUrl('/'),
+    alternateName: ['HOROS', 'HOROS ROS 2 Framework'],
+    url: siteRootUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: logoUrl,
+      width: 192,
+      height: 192,
+    },
+    sameAs: [SITE_META.repoUrl, SITE_META.hubUrl, SITE_META.authorGithub],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${siteRootUrl}#website`,
+    name: 'HOROS Framework',
+    alternateName: ['HOROS', 'HOROS ROS 2 Cyber-Resilience Framework', 'horos-hub'],
+    url: siteRootUrl,
     description: SITE_META.description,
+    inLanguage: 'en-US',
+    publisher: { '@id': `${siteRootUrl}#organization` },
     author: { '@type': 'Person', name: SITE_META.authorName },
   },
   {
     '@type': 'SoftwareApplication',
     name: 'HOROS Framework',
-    alternateName: 'HOROS ROS 2 Intrusion Prevention System',
+    alternateName: ['HOROS ROS 2 Intrusion Prevention System', 'HOROS ROS 2 Security Framework'],
+    disambiguatingDescription:
+      'Open-source ROS 2 Humble C++ and Python robotics cyber-resilience, intrusion prevention (IPS), and autonomous safe recovery framework for Unitree Go2 and UBTech YanShee robots; unrelated to medical DICOM imaging software.',
     applicationCategory: 'DeveloperApplication, SecurityApplication',
     operatingSystem: 'Ubuntu 22.04 LTS / ROS 2 Humble',
     softwareVersion: SITE_META.version,
-    url: absoluteUrl('/'),
+    url: siteRootUrl,
+    image: logoUrl,
     downloadUrl: SITE_META.repoUrl,
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
-    description: SITE_META.description,
+    description: SITE_META.abstract,
     keywords: keywords.join(', '),
+    publisher: { '@id': `${siteRootUrl}#organization` },
     author: authorSchema,
     citation: `${SITE_META.authorName}, "${SITE_META.thesisTitle}", ${SITE_META.institution}, 2026.`,
   },
   {
     '@type': 'TechArticle',
     headline: SITE_META.thesisTitle,
+    name: 'HOROS Framework Technical Documentation & Thesis Abstract',
+    abstract: SITE_META.abstract,
     description: SITE_META.description,
+    image: logoUrl,
     author: authorSchema,
     publisher: {
       '@type': 'CollegeOrUniversity',
@@ -123,6 +150,7 @@ const structuredData = {
 
     <!-- Primary SEO -->
     <title>{title}</title>
+    <meta name="application-name" content="HOROS Framework" />
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords.join(', ')} />
     <meta name="author" content={SITE_META.authorName} />
@@ -130,12 +158,15 @@ const structuredData = {
     <meta name="theme-color" content="#0EA5E9" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="text/plain" title="LLMs Context Summary" href={withBase('/llms.txt')} />
-    <link rel="sitemap" type="application/xml" title="Sitemap" href={withBase('/sitemap.xml')} />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href={withBase('/sitemap-index.xml')} />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <!-- Favicon & Search Engine Brand Icon (48px multiples for Google Search) -->
+    <link rel="shortcut icon" href={withBase('/favicon.ico')} />
+    <link rel="icon" type="image/png" sizes="48x48" href={withBase('/favicon-48.png')} />
     <link rel="icon" type="image/png" sizes="96x96" href={withBase('/favicon.png')} />
-    <link rel="apple-touch-icon" href={withBase('/favicon.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase('/favicon-192.png')} />
+    <link rel="apple-touch-icon" sizes="192x192" href={withBase('/favicon-192.png')} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={ogType} />

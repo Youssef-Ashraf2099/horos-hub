@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://Youssef-Ashraf2099.github.io/horos-hub/sitemap.xml
-Sitemap: https://Youssef-Ashraf2099.github.io/horos-hub/sitemap-index.xml
+Sitemap: https://youssef-ashraf2099.github.io/horos-hub/sitemap-index.xml
+Sitemap: https://youssef-ashraf2099.github.io/horos-hub/sitemap.xml

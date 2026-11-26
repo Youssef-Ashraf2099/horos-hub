@@ -81,17 +81,18 @@ export const SITE_META = {
   version: 'v1.2.3',
   codename: 'Anubis',
   license: 'Apache 2.0',
+  abstract:
+    'HOROS (Adaptive Cyberattack Response and Safe Recovery for Autonomous Robots) is an open-source ROS 2 Humble C++ and Python cyber-resilience and intrusion prevention framework. Positioned as a real-time Runtime Assurance (RTA) co-pilot gateway between navigation planners and motor actuators, HOROS unifies deterministic O(1) anomaly detection, Sampled-Data Control Barrier Functions (SD-CBF), Zero-Trust sensor plausibility tripwires, gyroscopic anti-toppling, HOROS-Sec cryptographic attestation, and a 6-state autonomous Hermite S-curve recovery controller validated on Unitree Go2 quadruped and UBTech YanShee biped hardware.',
   quote:
     "What if your robot didn't freeze or crash when attacked, but stayed calm, stayed on its feet, and safely carried on?",
 };
 
 export const HERO_BADGES: BadgeItem[] = [
-  { label: 'Version', value: 'v1.2.3', tone: 'blue', href: `${SITE_META.releasesUrl}` },
-  { label: 'Milestone', value: 'Anubis', tone: 'amber', href: `${SITE_META.repoUrl}/blob/main/VERSION_HISTORY.md` },
-  { label: 'ROS 2', value: 'Humble', tone: 'slate' },
+  { label: 'Domain', value: 'ROS 2 Cybersecurity', tone: 'blue' },
+  { label: 'ROS 2', value: 'Humble · C++ / Python', tone: 'slate' },
   { label: 'OS', value: 'Ubuntu 22.04 LTS', tone: 'orange' },
-  { label: 'Morphology', value: 'Quadruped | Biped', tone: 'emerald' },
-  { label: 'License', value: 'Apache 2.0', tone: 'blue', href: `${SITE_META.repoUrl}/blob/main/LICENSE` },
+  { label: 'Morphology', value: 'Unitree Go2 | YanShee', tone: 'emerald' },
+  { label: 'License', value: 'Apache 2.0', tone: 'amber', href: `${SITE_META.repoUrl}/blob/main/LICENSE` },
 ];
 
 export const KEY_HIGHLIGHTS = [
@@ -906,6 +907,11 @@ export const DOCS_NAV = [
 
 export const FAQ_ITEMS = [
   {
+    question: 'What is the HOROS Framework for ROS 2 robotics?',
+    answer:
+      'HOROS is an open-source ROS 2 Humble cyber-resilience, intrusion prevention system (IPS), and autonomous safe recovery framework written in C++ and Python by Youssef Ashraf Salah at the German International University (GIU). Distinct from medical DICOM software sharing the same name, the HOROS robotics framework protects autonomous robots like Unitree Go2 and UBTech YanShee in real time against cyber-physical attacks without halting their mission.',
+  },
+  {
     question: 'How does HOROS protect ROS 2 Humble robots from cyberattacks?',
     answer:
       'HOROS acts as a C++ and Python ROS 2 intrusion prevention system (IPS) and runtime security gateway between upstream navigation planners and physical motor bridges. It pairs deterministic O(1) real-time anomaly detection (ObservableThreatDetectorNode using Bounded Dominant-Residual t-Conorm) with Sampled-Data Control Barrier Functions (SD-CBF), Zero-Trust sensor plausibility tripwires, and HOROS-Sec cryptographic authentication (HMAC-SHA256, SeqReplayWindow, and SROS2 node isolation) to neutralize attacks without freezing the mission.',
@@ -918,7 +924,7 @@ export const FAQ_ITEMS = [
   {
     question: 'What attacks does the HOROS cyber-resilience suite mitigate?',
     answer:
-      'HOROS v1.2.3 evaluates and mitigates 17 canonical cyber-physical threat vectors across four tiers (V1a–V16): velocity surges (+3.0 m/s), steering bias drift, 100–400 Hz flooding DoS, rogue node injection, unauthorized service abuse, DDS packet disruption, CBF boundary grazing, 25 rad/s resonant chattering, sensor spoofing/blackouts, 1.5 Hz LiDAR flicker, strategic ON/OFF recovery flapping, compound multi-vector stealth synergy, 10 rad/s ZMP biped rocking, forged spatial context (V13), packet replay/MAC bit-flips (V14), camera stream exfiltration (V15), and runtime integrity tampering (V16).',
+      'The HOROS framework evaluates and mitigates 17 canonical cyber-physical threat vectors across four tiers (V1a–V16): velocity surges (+3.0 m/s), steering bias drift, 100–400 Hz flooding DoS, rogue node injection, unauthorized service abuse, DDS packet disruption, CBF boundary grazing, 25 rad/s resonant chattering, sensor spoofing/blackouts, 1.5 Hz LiDAR flicker, strategic ON/OFF recovery flapping, compound multi-vector stealth synergy, 10 rad/s ZMP biped rocking, forged spatial context (V13), packet replay/MAC bit-flips (V14), camera stream exfiltration (V15), and runtime integrity tampering (V16).',
   },
   {
     question: 'How does HOROS secure resource-constrained humanoids like UBTech Yanshee?',

@@ -14,5 +14,5 @@ export function withBase(path: string): string {
 
 export function absoluteUrl(path: string): string {
   const rel = withBase(path);
-  return `https://Youssef-Ashraf2099.github.io${rel}`;
+  return `https://youssef-ashraf2099.github.io${rel}`;
 }
