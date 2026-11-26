@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { DOCS_NAV } from '../data/horos';
-import { withBase } from '../utils/url';
+import { withBase, absoluteUrl } from '../utils/url';
 import { ChevronRight, ArrowLeft, ArrowRight, BookOpen } from '@lucide/astro';
 
 export interface TocHeading {
@@ -21,9 +21,15 @@ const { title, description, currentSlug, headings = [] } = Astro.props;
 const currentIndex = DOCS_NAV.findIndex((item) => item.slug === currentSlug);
 const prevDoc = currentIndex > 0 ? DOCS_NAV[currentIndex - 1] : null;
 const nextDoc = currentIndex >= 0 && currentIndex < DOCS_NAV.length - 1 ? DOCS_NAV[currentIndex + 1] : null;
+
+const breadcrumbs = [
+  { name: 'HOROS Framework', url: absoluteUrl('/') },
+  { name: 'Documentation', url: absoluteUrl('/docs') },
+  ...(currentSlug !== '/docs' ? [{ name: title, url: absoluteUrl(currentSlug) }] : []),
+];
 ---
 
-<BaseLayout title={`${title} | HOROS`} description={description} ogType="article">
+<BaseLayout title={`${title} | HOROS Framework`} description={description} ogType="article" breadcrumbs={breadcrumbs}>
   <div class="border-b border-slate-200/80 bg-slate-50/70 dark:border-slate-800/80 dark:bg-slate-900/40">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">

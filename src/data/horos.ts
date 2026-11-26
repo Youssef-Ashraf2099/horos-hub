@@ -82,7 +82,7 @@ export const SITE_META = {
   codename: 'Anubis',
   license: 'Apache 2.0',
   abstract:
-    'HOROS (Adaptive Cyberattack Response and Safe Recovery for Autonomous Robots) is an open-source ROS 2 Humble C++ and Python cyber-resilience and intrusion prevention framework. Positioned as a real-time Runtime Assurance (RTA) co-pilot gateway between navigation planners and motor actuators, HOROS unifies deterministic O(1) anomaly detection, Sampled-Data Control Barrier Functions (SD-CBF), Zero-Trust sensor plausibility tripwires, gyroscopic anti-toppling, HOROS-Sec cryptographic attestation, and a 6-state autonomous Hermite S-curve recovery controller validated on Unitree Go2 quadruped and UBTech YanShee biped hardware.',
+    'HOROS (Adaptive Cyberattack Response and Safe Recovery for Autonomous Robots) is an open-source ROS 2 Humble C++ and Python cyber-resilience and intrusion prevention (IPS) framework. Positioned as a real-time Runtime Assurance (RTA) co-pilot gateway between navigation planners and motor actuators, HOROS unifies deterministic O(1) anomaly detection, Sampled-Data Control Barrier Functions (SD-CBF), Zero-Trust sensor plausibility tripwires, gyroscopic anti-toppling, HOROS-Sec cryptographic attestation, and a 6-state autonomous Hermite S-curve recovery controller validated across 1,641+ Gazebo trials and 120 physical Raspberry Pi 3 runs on Unitree Go2 and UBTech YanShee hardware.',
   quote:
     "What if your robot didn't freeze or crash when attacked, but stayed calm, stayed on its feet, and safely carried on?",
 };
@@ -909,7 +909,7 @@ export const FAQ_ITEMS = [
   {
     question: 'What is the HOROS Framework for ROS 2 robotics?',
     answer:
-      'HOROS is an open-source ROS 2 Humble cyber-resilience, intrusion prevention system (IPS), and autonomous safe recovery framework written in C++ and Python by Youssef Ashraf Salah at the German International University (GIU). Distinct from medical DICOM software sharing the same name, the HOROS robotics framework protects autonomous robots like Unitree Go2 and UBTech YanShee in real time against cyber-physical attacks without halting their mission.',
+      'HOROS (spelled with an O) is an open-source ROS 2 Humble cyber-resilience, intrusion prevention system (IPS), and autonomous safe recovery framework written in C++ and Python by Youssef Ashraf Salah at the German International University (GIU). Distinct from both the HORUS Rust robotics middleware and the Horos macOS DICOM medical viewer, the HOROS ROS 2 framework protects autonomous robots like Unitree Go2 and UBTech YanShee in real time against cyber-physical attacks without halting their mission.',
   },
   {
     question: 'How does HOROS protect ROS 2 Humble robots from cyberattacks?',
@@ -930,6 +930,11 @@ export const FAQ_ITEMS = [
     question: 'How does HOROS secure resource-constrained humanoids like UBTech Yanshee?',
     answer:
       'For the 17-DOF UBTech Yanshee running on a 1 GB Raspberry Pi 3 Model B, HOROS automatically enables intra-process zero-copy composition (horos_composed_pipeline), reducing RAM footprint by 42.0% (61.80 MB vs. 106.54 MB) and achieving 9.85 µs kernel decision latency. Its gyroscopic balance guard (Step B_gyro) monitors 6-axis IMU tilt and triggers a 15° double-support crouch-balance stance via YansheeActuatorAdapter, achieving 0% physical collisions and 0% falls across N=22 hardware runs.',
+  },
+  {
+    question: 'How does HOROS compare against binary emergency stops and software throttlers?',
+    answer:
+      'Across 1,641+ matched Gazebo simulations and 120 live Raspberry Pi 3 hardware runs, binary E-Stops (STATIC) drop mission task continuity to 0% and risk tipping walking humanoids, while context-blind software throttlers (DYNAMIC) still suffer 72–100% collision rates near obstacles. Adaptive HOROS achieves 0% collisions and 0% biped falls while preserving 50–60% mission continuity in under 10 µs decision latency.',
   },
 ];
 

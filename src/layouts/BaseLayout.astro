@@ -10,12 +10,18 @@ interface FaqItem {
   answer: string;
 }
 
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
 interface Props {
   title?: string;
   description?: string;
   keywords?: string[];
   ogType?: 'website' | 'article';
   faqItems?: FaqItem[];
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 const {
@@ -24,6 +30,7 @@ const {
   keywords = SITE_META.keywords,
   ogType = 'website',
   faqItems = [],
+  breadcrumbs = [],
 } = Astro.props;
 
 const canonicalUrl = Astro.url?.href || absoluteUrl('/');
@@ -77,49 +84,98 @@ const graphNodes: Record<string, unknown>[] = [
     publisher: { '@id': `${siteRootUrl}#organization` },
     author: { '@type': 'Person', name: SITE_META.authorName },
   },
-  {
-    '@type': 'SoftwareApplication',
-    name: 'HOROS Framework',
-    alternateName: ['HOROS ROS 2 Intrusion Prevention System', 'HOROS ROS 2 Security Framework'],
-    disambiguatingDescription:
-      'Open-source ROS 2 Humble C++ and Python robotics cyber-resilience, intrusion prevention (IPS), and autonomous safe recovery framework for Unitree Go2 and UBTech YanShee robots; unrelated to medical DICOM imaging software.',
-    applicationCategory: 'DeveloperApplication, SecurityApplication',
-    operatingSystem: 'Ubuntu 22.04 LTS / ROS 2 Humble',
-    softwareVersion: SITE_META.version,
-    url: siteRootUrl,
-    image: logoUrl,
-    downloadUrl: SITE_META.repoUrl,
-    license: 'https://www.apache.org/licenses/LICENSE-2.0',
-    description: SITE_META.abstract,
-    keywords: keywords.join(', '),
-    publisher: { '@id': `${siteRootUrl}#organization` },
-    author: authorSchema,
-    citation: `${SITE_META.authorName}, "${SITE_META.thesisTitle}", ${SITE_META.institution}, 2026.`,
-  },
-  {
-    '@type': 'TechArticle',
-    headline: SITE_META.thesisTitle,
-    name: 'HOROS Framework Technical Documentation & Thesis Abstract',
-    abstract: SITE_META.abstract,
-    description: SITE_META.description,
-    image: logoUrl,
-    author: authorSchema,
-    publisher: {
-      '@type': 'CollegeOrUniversity',
-      name: SITE_META.institution,
+];
+
+if (ogType === 'website') {
+  graphNodes.push(
+    {
+      '@type': 'WebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      isPartOf: { '@id': `${siteRootUrl}#website` },
+      inLanguage: 'en-US',
     },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'HOROS Framework',
+      alternateName: ['HOROS ROS 2 Intrusion Prevention System', 'HOROS ROS 2 Security Framework'],
+      disambiguatingDescription:
+        'Open-source ROS 2 Humble C++ and Python robotics cyber-resilience, intrusion prevention (IPS), and autonomous safe recovery framework for Unitree Go2 and UBTech YanShee robots; distinct from the HORUS Rust robotics middleware and the Horos macOS DICOM medical imaging software.',
+      applicationCategory: 'DeveloperApplication, SecurityApplication',
+      operatingSystem: 'Ubuntu 22.04 LTS / ROS 2 Humble',
+      softwareVersion: SITE_META.version,
+      url: siteRootUrl,
+      image: logoUrl,
+      downloadUrl: SITE_META.repoUrl,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      description: SITE_META.abstract,
+      featureList: [
+        'Deterministic O(1) anomaly detection with Bounded Dominant-Residual t-Conorm',
+        'Sampled-Data Control Barrier Functions (SD-CBF) velocity clamping',
+        'Zero-Trust 5-tripwire sensor plausibility ladder and dead-reckoned clearance decay',
+        'HOROS-Sec cryptography (Ed25519, HKDF-SHA256, HMAC-SHA256, ChaCha20-Poly1305)',
+        '6-state autonomous safe recovery FSM with 5 verification gates and Hermite S-curve ramp',
+        'Universal HAL (U-HAL) supporting Unitree Go2 quadruped and UBTech YanShee biped',
+      ],
+      keywords: keywords.join(', '),
+      publisher: { '@id': `${siteRootUrl}#organization` },
+      author: authorSchema,
+      citation: `${SITE_META.authorName}, "${SITE_META.thesisTitle}", ${SITE_META.institution}, 2026.`,
+    },
+    {
+      '@type': 'TechArticle',
+      headline: SITE_META.thesisTitle,
+      name: 'HOROS Framework Technical Documentation & Thesis Abstract',
+      abstract: SITE_META.abstract,
+      description: SITE_META.description,
+      url: canonicalUrl,
+      isPartOf: { '@id': `${siteRootUrl}#website` },
+      image: logoUrl,
+      author: authorSchema,
+      publisher: {
+        '@type': 'CollegeOrUniversity',
+        name: SITE_META.institution,
+      },
+      datePublished: '2026',
+      keywords: keywords.join(', '),
+      about: [
+        'ROS 2 cybersecurity',
+        'ROS 2 intrusion prevention system',
+        'autonomous robot cyber-resilience',
+        'Unitree Go2 security',
+        'UBTech Yanshee',
+        'zero-trust robotics',
+      ],
+    }
+  );
+} else {
+  graphNodes.push({
+    '@type': 'TechArticle',
+    headline: title.replace(/\s*\|\s*HOROS.*$/, ''),
+    description,
+    url: canonicalUrl,
+    isPartOf: { '@id': `${siteRootUrl}#website` },
+    image: logoUrl,
+    author: authorSchema,
+    publisher: { '@id': `${siteRootUrl}#organization` },
     datePublished: '2026',
     keywords: keywords.join(', '),
-    about: [
-      'ROS 2 cybersecurity',
-      'ROS 2 intrusion prevention system',
-      'autonomous robot cyber-resilience',
-      'Unitree Go2 security',
-      'UBTech Yanshee',
-      'zero-trust robotics',
-    ],
-  },
-];
+  });
+}
+
+if (breadcrumbs.length > 0) {
+  graphNodes.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  });
+}
 
 if (faqItems.length > 0) {
   graphNodes.push({
@@ -157,7 +213,9 @@ const structuredData = {
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0EA5E9" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
     <link rel="alternate" type="text/plain" title="LLMs Context Summary" href={withBase('/llms.txt')} />
+    <link rel="alternate" type="text/plain" title="LLMs Full Technical Corpus" href={withBase('/llms-full.txt')} />
     <link rel="sitemap" type="application/xml" title="Sitemap" href={withBase('/sitemap.xml')} />
 
     <!-- Favicon & Search Engine Brand Icon (48px multiples for Google Search) -->
