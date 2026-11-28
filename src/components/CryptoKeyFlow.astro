@@ -1,5 +1,5 @@
 ---
-import { KeyRound, ShieldCheck, Lock, FileCheck } from '@lucide/astro';
+import { KeyRound, ShieldCheck, Lock, FileCheck, Play, Pause, RotateCcw, ShieldAlert, Activity } from '@lucide/astro';
 
 const channelKeys = [
   {
@@ -9,6 +9,7 @@ const channelKeys = [
     algo: 'HMAC-SHA256 + 64-bit SeqReplayWindow',
     nodes: 'context_awareness → mitigation & recovery',
     stops: 'Blocks V13 (Spoofed 5.0 m Context) & V14 (Replay)',
+    color: '#38BDF8',
   },
   {
     id: 'alert',
@@ -17,14 +18,16 @@ const channelKeys = [
     algo: 'HMAC-SHA256 + monotonic_ns',
     nodes: 'threat_detector → mitigation & recovery',
     stops: 'Prevents forged alert suppression or false panic loops',
+    color: '#F59E0B',
   },
   {
     id: 'mitigated',
     name: 'K_mitigated_cmd',
     topic: '/cmd_vel_mitigated_auth',
-    algo: 'HMAC-SHA256 (Bypassed in Composed Mode)',
+    algo: 'HMAC-SHA256 (0 µs in Composed Mode)',
     nodes: 'mitigation_engine → recovery_engine',
-    stops: 'Secures inter-process Go2 2-PID FFI link (0 µs inside YanShee container)',
+    stops: 'Secures inter-process Go2 2-PID FFI link (bypassed in YanShee zero-copy container)',
+    color: '#A78BFA',
   },
   {
     id: 'safe_cmd',
@@ -33,6 +36,7 @@ const channelKeys = [
     algo: 'HMAC-SHA256 + SROS2 Enclave ACL',
     nodes: 'recovery_engine → Go2 / YanShee HAL',
     stops: 'Blocks V3 rogue publisher & V14 MAC bit-flip at Actuator Choke Point',
+    color: '#10B981',
   },
   {
     id: 'camera',
@@ -41,6 +45,7 @@ const channelKeys = [
     algo: 'ChaCha20-Poly1305 AEAD + RGB Shedding',
     nodes: 'yanshee_camera_node → Authorized Viewer',
     stops: 'Blocks V15 camera exfiltration (0 B raw RGB pixel leak under attack)',
+    color: '#F472B6',
   },
   {
     id: 'health',
@@ -49,11 +54,20 @@ const channelKeys = [
     algo: '128-bit Nonce + SHA-256 Digest Pin',
     nodes: 'IntegrityVerifier (Gate G5) ↔ TCB Nodes',
     stops: 'Catches V16 runtime binary/YAML tamper → STATE_FAILED_HOLD',
+    color: '#22D3EE',
   },
+];
+
+const lifecycleStages = [
+  { id: 0, label: '1. Boot Ed25519 Verify' },
+  { id: 1, label: '2. HKDF-SHA256 Vault (0400)' },
+  { id: 2, label: '3. 6-Key Local Provision' },
+  { id: 3, label: '4. Runtime HMAC & AEAD' },
+  { id: 4, label: '5. Health Check (Gate G5)' },
 ];
 ---
 
-<div class="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900/80">
+<div class="ck-widget rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900/80">
   <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
     <div>
       <div class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
@@ -61,10 +75,11 @@ const channelKeys = [
         HOROS-Sec · Cryptographic Key Distribution &amp; Root of Trust
       </div>
       <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
-        Phase-0 Ed25519 Boot Attestation &amp; HKDF-SHA256 Key Vault
+        Phase-0 Ed25519 Boot Attestation → HKDF-SHA256 → Gate G5 Health Check
       </h3>
       <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-        Zero key traffic ever crosses the ROS 2 DDS network. All 6 channel keys are derived locally at boot in <code class="font-mono font-semibold">604.46 µs</code> (mean across <code class="font-mono">N = 342</code> trials).
+        Zero key traffic ever crosses the ROS 2 DDS network. All 6 channel keys derive locally at boot in{' '}
+        <code class="font-mono font-semibold">604.46 µs</code> (<code class="font-mono">N = 342</code>) and continuously re-attest via async nonces.
       </p>
     </div>
     <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
@@ -72,35 +87,103 @@ const channelKeys = [
     </span>
   </div>
 
-  <!-- 3-Step Boot Flow -->
+  <!-- Live Animated Boot-to-Health-Check Lifecycle Canvas -->
+  <div class="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 shadow-inner dark:border-slate-800">
+    <!-- Controls Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-3.5 py-2.5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        {
+          lifecycleStages.map((st) => (
+            <button
+              type="button"
+              data-stage-jump={st.id}
+              class="ck-stage-pill rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 font-mono text-[10.5px] font-semibold text-slate-300 transition hover:border-sky-500 hover:text-sky-300"
+            >
+              {st.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="ck-tamper-btn inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono text-[10.5px] font-semibold text-amber-300 transition hover:border-rose-500/70 hover:text-rose-300"
+          title="Simulate V16 tampered SHA-256 digest during Boot / Health Check"
+        >
+          <ShieldAlert class="h-3 w-3" />
+          <span class="ck-tamper-label">Simulate V16 Tamper</span>
+        </button>
+        <button
+          type="button"
+          class="ck-play-btn inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2 py-1 font-mono text-[10.5px] font-medium text-slate-200 transition hover:border-sky-500 hover:text-sky-300"
+        >
+          <Pause class="ck-pause-icon h-3 w-3" />
+          <Play class="ck-play-icon hidden h-3 w-3" />
+          <span class="ck-play-text">Pause</span>
+        </button>
+        <button
+          type="button"
+          class="ck-replay-btn inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2 py-1 font-mono text-[10.5px] font-medium text-slate-200 transition hover:border-sky-500 hover:text-sky-300"
+        >
+          <RotateCcw class="h-3 w-3" />
+          Replay
+        </button>
+      </div>
+    </div>
+
+    <canvas class="ck-canvas block h-auto w-full" width="840" height="268"></canvas>
+
+    <!-- Live Step Readout Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900/90 px-4 py-2 font-mono text-[11px]">
+      <div class="flex items-center gap-2 text-slate-300">
+        <Activity class="h-3.5 w-3.5 text-emerald-400" />
+        <span class="ck-stage-status font-semibold text-sky-300">Booting horos_boot_attest...</span>
+      </div>
+      <span class="ck-verdict rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+        GATE G5: HEALTH_OK
+      </span>
+    </div>
+  </div>
+
+  <!-- 3-Step Boot Flow Cards (synced highlight with live stage) -->
   <div class="mt-5 grid gap-3 md:grid-cols-3">
-    <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+    <div
+      data-card-stages="0"
+      class="ck-flow-card rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition-all dark:border-slate-800 dark:bg-slate-950/70"
+    >
       <div class="flex items-center gap-2 text-xs font-bold text-sky-600 dark:text-sky-400">
         <FileCheck class="h-4 w-4" />
         1. Ed25519 Golden Manifest
       </div>
       <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Before any ROS 2 node launches, <code class="font-mono">boot_attest_daemon.py</code> verifies <code class="font-mono">boot_manifest.json</code> + <code class="font-mono">.sig</code> against an offline Ed25519 public key, pinning SHA-256 hashes of all ELF binaries, Python bridges, and YAML safety profiles.
+        Before any ROS 2 node launches, <code class="font-mono">horos_boot_attest</code> verifies <code class="font-mono">horos_manifest.json</code> + <code class="font-mono">.sig</code> against an offline Ed25519 public key, pinning SHA-256 hashes of all ELF binaries, Python bridges, and YAML safety profiles.
       </p>
     </div>
 
-    <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+    <div
+      data-card-stages="1,2"
+      class="ck-flow-card rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition-all dark:border-slate-800 dark:bg-slate-950/70"
+    >
       <div class="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400">
         <KeyRound class="h-4 w-4" />
         2. HKDF-SHA256 (RFC 5869)
       </div>
       <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Derives six domain-separated 256-bit channel keys <code class="font-mono">K_c = HKDF(K_boot, salt, info_c)</code> in <code class="font-mono">469–928 µs</code> directly into RAM-backed <code class="font-mono">tmpfs</code> (<code class="font-mono">/dev/shm/horos_sec/keys</code>, mode <code class="font-mono">0400</code>).
+        Derives six domain-separated 256-bit channel keys <code class="font-mono">K_c = HKDF(K_boot, salt, info_c)</code> in <code class="font-mono">469–928 µs</code> directly into RAM-backed <code class="font-mono">tmpfs</code> (<code class="font-mono">/run/horos/keys/</code>, mode <code class="font-mono">0400</code>).
       </p>
     </div>
 
-    <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+    <div
+      data-card-stages="3,4"
+      class="ck-flow-card rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition-all dark:border-slate-800 dark:bg-slate-950/70"
+    >
       <div class="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
         <ShieldCheck class="h-4 w-4" />
-        3. Constant-Time Runtime Guards
+        3. Runtime Guards &amp; Health Check
       </div>
       <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Enforces <code class="font-mono">HMAC-SHA256</code> + 64-bit <code class="font-mono">SeqReplayWindow</code> in <code class="font-mono">41.1–58.2 µs</code>, plus <code class="font-mono">ChaCha20-Poly1305</code> camera AEAD with attack-time RGB shedding and async Gate <code class="font-mono">G5</code> grading (<code class="font-mono">OK | DEGRADED | COMPROMISED</code>).
+        Enforces <code class="font-mono">HMAC-SHA256</code> + 64-bit <code class="font-mono">SeqReplayWindow</code> in <code class="font-mono">41.1–58.2 µs</code>, <code class="font-mono">ChaCha20-Poly1305</code> camera AEAD, and async Gate <code class="font-mono">G5</code> nonces (<code class="font-mono">OK | COMPROMISED</code>).
       </p>
     </div>
   </div>
@@ -108,7 +191,7 @@ const channelKeys = [
   <!-- Interactive 6 Channel Keys Grid -->
   <div class="mt-5">
     <p class="mb-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-      Six Scoped 256-Bit Channel Keys (Click any key to inspect blast-radius isolation):
+      Six Scoped 256-Bit Channel Keys (Click any key to spotlight its route in the animation &amp; inspect blast-radius isolation):
     </p>
     <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
       {
@@ -136,14 +219,14 @@ const channelKeys = [
 
     <div class="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-50/40 p-3.5 text-xs dark:border-emerald-500/25 dark:bg-slate-950/80">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span id="ck-title" class="font-mono font-bold text-emerald-700 dark:text-emerald-300">
+        <span class="ck-title font-mono font-bold text-emerald-700 dark:text-emerald-300">
           K_context · /horos/context
         </span>
-        <span id="ck-nodes" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        <span class="ck-nodes font-mono text-[11px] text-slate-500 dark:text-slate-400">
           context_awareness → mitigation &amp; recovery
         </span>
       </div>
-      <p id="ck-stops" class="mt-1 text-slate-700 dark:text-slate-200">
+      <p class="ck-stops mt-1 text-slate-700 dark:text-slate-200">
         Blocks V13 (Spoofed 5.0 m Context) &amp; V14 (Replay)
       </p>
     </div>
@@ -155,26 +238,480 @@ const channelKeys = [
   (() => {
     const raw = document.getElementById('horos-keys-json');
     const keys = raw ? JSON.parse(raw.textContent || '[]') : [];
-    const btns = document.querySelectorAll('.crypto-key-btn');
-    const titleEl = document.getElementById('ck-title');
-    const nodesEl = document.getElementById('ck-nodes');
-    const stopsEl = document.getElementById('ck-stops');
 
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-key-idx') || '0', 10);
+    document.querySelectorAll('.ck-widget').forEach((widget) => {
+      const canvas = widget.querySelector('.ck-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      const btns = widget.querySelectorAll('.crypto-key-btn');
+      const stagePills = widget.querySelectorAll('.ck-stage-pill');
+      const flowCards = widget.querySelectorAll('.ck-flow-card');
+      const titleEl = widget.querySelector('.ck-title');
+      const nodesEl = widget.querySelector('.ck-nodes');
+      const stopsEl = widget.querySelector('.ck-stops');
+      const statusEl = widget.querySelector('.ck-stage-status');
+      const verdictEl = widget.querySelector('.ck-verdict');
+      const playBtn = widget.querySelector('.ck-play-btn');
+      const pauseIcon = widget.querySelector('.ck-pause-icon');
+      const playIcon = widget.querySelector('.ck-play-icon');
+      const playText = widget.querySelector('.ck-play-text');
+      const replayBtn = widget.querySelector('.ck-replay-btn');
+      const tamperBtn = widget.querySelector('.ck-tamper-btn');
+      const tamperLabel = widget.querySelector('.ck-tamper-label');
+
+      let activeKeyIdx = 0;
+      let tick = 0; // 0..449 (7.5s smooth cycle at 60fps -> 90 ticks per stage)
+      const TOTAL_TICKS = 450;
+      const STAGE_TICKS = 90;
+      let playing = true;
+      let tamperMode = false;
+
+      function selectKey(idx) {
         const k = keys[idx];
         if (!k) return;
-
-        btns.forEach((b) => {
-          b.className = 'crypto-key-btn rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-950/60';
+        activeKeyIdx = idx;
+        btns.forEach((b, bIdx) => {
+          b.className =
+            bIdx === idx
+              ? 'crypto-key-btn rounded-xl border border-emerald-500/60 bg-emerald-500/10 p-3 text-left transition'
+              : 'crypto-key-btn rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-950/60';
         });
-        btn.className = 'crypto-key-btn rounded-xl border border-emerald-500/60 bg-emerald-500/10 p-3 text-left transition';
-
         if (titleEl) titleEl.textContent = `${k.name} · ${k.topic}`;
         if (nodesEl) nodesEl.textContent = k.nodes;
         if (stopsEl) stopsEl.textContent = k.stops;
+      }
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-key-idx') || '0', 10);
+          selectKey(idx);
+        });
       });
+
+      stagePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const st = parseInt(pill.getAttribute('data-stage-jump') || '0', 10);
+          tick = st * STAGE_TICKS + 10;
+          drawFrame();
+        });
+      });
+
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          playing = !playing;
+          if (pauseIcon) pauseIcon.classList.toggle('hidden', !playing);
+          if (playIcon) playIcon.classList.toggle('hidden', playing);
+          if (playText) playText.textContent = playing ? 'Pause' : 'Play';
+        });
+      }
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          tick = 0;
+          playing = true;
+          if (pauseIcon) pauseIcon.classList.remove('hidden');
+          if (playIcon) playIcon.classList.add('hidden');
+          if (playText) playText.textContent = 'Pause';
+          drawFrame();
+        });
+      }
+
+      if (tamperBtn) {
+        tamperBtn.addEventListener('click', () => {
+          tamperMode = !tamperMode;
+          if (tamperLabel) {
+            tamperLabel.textContent = tamperMode ? 'V16 Tamper: ON (Reset)' : 'Simulate V16 Tamper';
+          }
+          tamperBtn.classList.toggle('border-rose-500', tamperMode);
+          tamperBtn.classList.toggle('bg-rose-500/20', tamperMode);
+          tamperBtn.classList.toggle('text-rose-300', tamperMode);
+          tamperBtn.classList.toggle('text-amber-300', !tamperMode);
+          tick = 4 * STAGE_TICKS; // Jump directly to Health Check to show immediate catch
+          drawFrame();
+        });
+      }
+
+      function box(x, y, w, h, fill, stroke, radius = 8) {
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function drawDotPacket(x1, y1, x2, y2, progress, color, label) {
+        const p = Math.max(0, Math.min(1, progress));
+        const px = x1 + (x2 - x1) * p;
+        const py = y1 + (y2 - y1) * p;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.35;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = 'bold 8.5px monospace';
+          ctx.fillText(label, px - label.length * 2.4, py - 11);
+        }
+      }
+
+      function updateDomSyncedUI(stageIdx, stageP) {
+        stagePills.forEach((pEl, idx) => {
+          const active = idx === stageIdx;
+          const done = idx < stageIdx;
+          pEl.className = active
+            ? 'ck-stage-pill rounded-md border border-sky-400 bg-sky-500/20 px-2 py-1 font-mono text-[10.5px] font-bold text-sky-200 transition'
+            : done
+              ? 'ck-stage-pill rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 font-mono text-[10.5px] font-semibold text-emerald-300 transition'
+              : 'ck-stage-pill rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 font-mono text-[10.5px] font-semibold text-slate-400 transition hover:border-sky-500 hover:text-sky-300';
+        });
+
+        flowCards.forEach((card) => {
+          const targets = (card.getAttribute('data-card-stages') || '').split(',').map(Number);
+          const lit = targets.includes(stageIdx);
+          card.classList.toggle('ring-2', lit);
+          card.classList.toggle('ring-sky-500/70', lit && !tamperMode);
+          card.classList.toggle('ring-rose-500/80', lit && tamperMode);
+          card.classList.toggle('shadow-md', lit);
+        });
+
+        const msgs = [
+          'Phase 1 · Boot Start: Verifying horos_manifest.json + Ed25519 signature & ELF/YAML SHA-256 digests...',
+          'Phase 2 · HKDF-SHA256 (604.46 µs): Expanding ephemeral K_boot into RAM-only /run/horos/keys/ (0400, zero DDS leakage)...',
+          'Phase 3 · Key Provisioning: Binding 6 scoped 256-bit keys to ROS 2 publishers/subscribers via KeyStore fd...',
+          'Phase 4 · Runtime Guards: Signing control frames with HMAC-SHA256 (41.1–58.2 µs) + SeqReplayWindow + ChaCha20 AEAD...',
+          tamperMode && stageP > 0.45
+            ? 'Phase 5 · ALERT: IntegrityVerifier caught tampered digest (deadbeef...) -> FAIL-CLOSED STATE_FAILED_HOLD (0.0 m/s)!'
+            : 'Phase 5 · Gate G5 Health Check: 128-bit /horos/health_challenge nonce verified -> Runtime TCB Attested (HEALTH_OK)',
+        ];
+        if (statusEl) {
+          statusEl.textContent = msgs[stageIdx];
+          statusEl.className =
+            tamperMode && stageIdx === 4 && stageP > 0.45
+              ? 'ck-stage-status font-semibold text-rose-300'
+              : 'ck-stage-status font-semibold text-sky-300';
+        }
+        if (verdictEl) {
+          if (tamperMode && stageIdx === 4 && stageP > 0.45) {
+            verdictEl.textContent = 'GATE G5: COMPROMISED → FAILED_HOLD';
+            verdictEl.className =
+              'ck-verdict rounded border border-rose-500/60 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300';
+          } else {
+            verdictEl.textContent = stageIdx < 4 ? `STAGE ${stageIdx + 1}/5 · VERIFYING` : 'GATE G5: HEALTH_OK';
+            verdictEl.className =
+              'ck-verdict rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
+          }
+        }
+      }
+
+      function drawFrame() {
+        if (!ctx || !canvas) return;
+        const W = canvas.width;
+        const H = canvas.height;
+        const t = tick % TOTAL_TICKS;
+        const stageIdx = Math.min(4, Math.floor(t / STAGE_TICKS));
+        const stageP = (t % STAGE_TICKS) / STAGE_TICKS;
+
+        updateDomSyncedUI(stageIdx, stageP);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#060B16';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle background engineering grid
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 42) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, H);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 42) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(W, gy);
+          ctx.stroke();
+        }
+
+        // Top Stage Progress Track
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(16, 10, W - 32, 6);
+        const totalRatio = (t + 1) / TOTAL_TICKS;
+        ctx.fillStyle = tamperMode && stageIdx === 4 && stageP > 0.45 ? '#F43F5E' : '#10B981';
+        ctx.fillRect(16, 10, (W - 32) * totalRatio, 6);
+
+        // ============================================================
+        // LEFT COLUMN: 1. Offline Manifest + 2. horos_boot_attest -> 3. RAM Vault
+        // ============================================================
+        // Node 1: Offline Ed25519 Golden Manifest
+        const s0Lit = stageIdx === 0;
+        box(18, 30, 152, 74, s0Lit ? '#0C1A33' : '#0B1325', s0Lit ? '#38BDF8' : '#1E293B');
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('1. BOOT MANIFEST', 28, 48);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '9px monospace';
+        ctx.fillText('horos_manifest.json', 28, 64);
+        ctx.fillText('+ .sig (Ed25519 Pub)', 28, 77);
+        ctx.fillStyle = stageIdx > 0 || (s0Lit && stageP > 0.6) ? '#34D399' : '#64748B';
+        ctx.fillText(stageIdx > 0 || (s0Lit && stageP > 0.6) ? '✓ ELF/PY/YAML SHA OK' : 'Checking digests...', 28, 93);
+
+        // Node 2: horos_boot_attest + HKDF-SHA256
+        const s1Lit = stageIdx === 1;
+        box(18, 120, 152, 72, s1Lit ? '#261B0A' : '#0B1325', s1Lit ? '#F59E0B' : stageIdx > 1 ? '#10B981' : '#1E293B');
+        ctx.fillStyle = '#F59E0B';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('2. horos_boot_attest', 28, 138);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '9px monospace';
+        ctx.fillText('HKDF-SHA256 (RFC 5869)', 28, 153);
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('K_boot + salt + info_c', 28, 166);
+        ctx.fillStyle = stageIdx >= 1 ? '#34D399' : '#64748B';
+        ctx.fillText(stageIdx > 1 ? '✓ Derived in 604.5 µs' : s1Lit ? `Deriving (${Math.round(stageP * 604)} µs)` : 'Waiting Ed25519...', 28, 181);
+
+        // Arrow Manifest -> boot_attest
+        ctx.strokeStyle = stageIdx >= 0 ? '#38BDF8' : '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(94, 104);
+        ctx.lineTo(94, 120);
+        ctx.stroke();
+        if (stageIdx === 0) {
+          drawDotPacket(94, 104, 94, 120, stageP, '#38BDF8', 'Ed25519');
+        }
+
+        // Offline Airgap Badge (bottom-left)
+        box(18, 206, 152, 46, '#0F172A', '#334155', 6);
+        ctx.fillStyle = '#FB7185';
+        ctx.font = 'bold 8.5px monospace';
+        ctx.fillText('✕ ZERO KEYS OVER DDS', 28, 224);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '8px monospace';
+        ctx.fillText('No network key exchange;', 28, 237);
+        ctx.fillText('pre-launch local tmpfs only', 28, 247);
+
+        // ============================================================
+        // MIDDLE COLUMN: Local RAM Vault (/run/horos/keys/ · mode 0400)
+        // ============================================================
+        const vx = 210;
+        const vy = 30;
+        const vw = 158;
+        const vh = 222;
+        const vaultActive = stageIdx >= 1;
+        box(vx, vy, vw, vh, s1Lit || stageIdx === 2 ? '#0A1F1C' : '#0B1325', vaultActive ? '#10B981' : '#1E293B');
+        ctx.fillStyle = '#34D399';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('3. RAM KEY VAULT', vx + 12, vy + 18);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '8.5px monospace';
+        ctx.fillText('/run/horos/keys (0400)', vx + 12, vy + 32);
+
+        // Connector boot_attest -> RAM Vault
+        ctx.strokeStyle = stageIdx >= 1 ? '#F59E0B' : '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(170, 156);
+        ctx.lineTo(vx, 156);
+        ctx.stroke();
+        if (stageIdx === 1) {
+          drawDotPacket(170, 156, vx, 156, stageP, '#F59E0B', 'HKDF');
+        }
+
+        // Draw all 6 key slots inside the RAM Vault
+        keys.forEach((k, i) => {
+          const sy = vy + 46 + i * 28;
+          const derived = stageIdx > 1 || (stageIdx === 1 && stageP > i / 6);
+          const spotlight = i === activeKeyIdx;
+          box(
+            vx + 10,
+            sy,
+            vw - 20,
+            23,
+            spotlight ? 'rgba(16, 185, 129, 0.22)' : '#0F172A',
+            derived ? (spotlight ? '#34D399' : k.color) : '#1E293B',
+            4
+          );
+          ctx.fillStyle = derived ? '#F8FAFC' : '#475569';
+          ctx.font = spotlight ? 'bold 9px monospace' : '8.5px monospace';
+          ctx.fillText(k.name, vx + 16, sy + 14.5);
+          ctx.fillStyle = derived ? '#34D399' : '#475569';
+          ctx.font = 'bold 8px monospace';
+          ctx.fillText(derived ? '0400' : 'LOCK', vx + vw - 42, sy + 14.5);
+        });
+
+        // ============================================================
+        // RIGHT SECTION: 6 ROS 2 Runtime Channels + IntegrityVerifier (G5)
+        // ============================================================
+        const rx = 424;
+        const rw = 248;
+        const hx = 702;
+        const hw = 122;
+
+        // IntegrityVerifier / Gate G5 Tower on Far Right
+        const g5Active = stageIdx === 4;
+        const g5Fail = tamperMode && g5Active && stageP > 0.45;
+        box(
+          hx,
+          30,
+          hw,
+          222,
+          g5Fail ? '#2A0D16' : g5Active ? '#0C2429' : '#0B1325',
+          g5Fail ? '#F43F5E' : g5Active ? '#22D3EE' : '#1E293B'
+        );
+        ctx.fillStyle = g5Fail ? '#FB7185' : '#22D3EE';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('5. GATE G5', hx + 12, 48);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '8.5px monospace';
+        ctx.fillText('IntegrityVerifier', hx + 12, 62);
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('Nonce: 128-bit', hx + 12, 76);
+
+        // Challenge / Response boxes inside Gate G5
+        box(hx + 10, 92, hw - 20, 46, '#0F172A', g5Active ? '#22D3EE' : '#334155', 5);
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText('HEALTH CHALLENGE', hx + 16, 108);
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('/horos/health_chal', hx + 16, 121);
+        ctx.fillText(g5Active ? '1 Hz Nonce Sent ◀' : 'Idle', hx + 16, 132);
+
+        box(hx + 10, 148, hw - 20, 52, '#0F172A', g5Fail ? '#F43F5E' : g5Active && stageP > 0.5 ? '#10B981' : '#334155', 5);
+        ctx.fillStyle = g5Fail ? '#FB7185' : '#34D399';
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText('HEALTH RESPONSE', hx + 16, 164);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillText(g5Fail ? 'sha256: deadbeef!' : 'ELF+YAML+PID MAC', hx + 16, 177);
+        ctx.fillText(g5Fail ? 'MISMATCH DETECTED' : g5Active && stageP > 0.5 ? '▶ VERIFIED OK' : 'Awaiting...', hx + 16, 191);
+
+        // Final Verdict Box inside Gate G5
+        box(
+          hx + 10,
+          210,
+          hw - 20,
+          30,
+          g5Fail ? 'rgba(244,63,94,0.25)' : stageIdx === 4 && stageP > 0.55 ? 'rgba(16,185,129,0.2)' : '#0F172A',
+          g5Fail ? '#F43F5E' : stageIdx === 4 && stageP > 0.55 ? '#10B981' : '#334155',
+          5
+        );
+        ctx.fillStyle = g5Fail ? '#FB7185' : stageIdx === 4 && stageP > 0.55 ? '#34D399' : '#64748B';
+        ctx.font = 'bold 8.5px monospace';
+        ctx.fillText(
+          g5Fail ? 'FAILED_HOLD (0m/s)' : stageIdx === 4 && stageP > 0.55 ? 'STATE: HEALTH_OK' : 'STATE: ARMED',
+          hx + 16,
+          229
+        );
+
+        // 6 Scoped Runtime Topics + animated provisioning beams + runtime packets + health pings
+        keys.forEach((k, i) => {
+          const cy = 36 + i * 36;
+          const spotlight = i === activeKeyIdx;
+          const provisioned = stageIdx >= 2;
+          const runtimeActive = stageIdx >= 3;
+
+          // Provisioning wire: RAM Vault -> Runtime Topic Box
+          const srcX = vx + vw;
+          const srcY = vy + 57 + i * 28;
+          const dstX = rx;
+          const dstY = cy + 14;
+
+          ctx.strokeStyle = spotlight
+            ? k.color
+            : provisioned
+              ? 'rgba(52, 211, 153, 0.35)'
+              : 'rgba(51, 65, 85, 0.45)';
+          ctx.lineWidth = spotlight ? 2.2 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(srcX, srcY);
+          ctx.bezierCurveTo(srcX + 26, srcY, dstX - 26, dstY, dstX, dstY);
+          ctx.stroke();
+
+          if (stageIdx === 2) {
+            const delayP = Math.max(0, Math.min(1, (stageP - i * 0.1) / 0.4));
+            if (delayP > 0 && delayP < 1) {
+              const u = 1 - delayP;
+              const cx1 = srcX + 26;
+              const cx2 = dstX - 26;
+              const bx = u * u * u * srcX + 3 * u * u * delayP * cx1 + 3 * u * delayP * delayP * cx2 + delayP * delayP * delayP * dstX;
+              const by = u * u * u * srcY + 3 * u * u * delayP * srcY + 3 * u * delayP * delayP * dstY + delayP * delayP * delayP * dstY;
+              ctx.beginPath();
+              ctx.arc(bx, by, spotlight ? 5 : 3.5, 0, Math.PI * 2);
+              ctx.fillStyle = k.color;
+              ctx.fill();
+            }
+          }
+
+          // Runtime Topic & Guard Box
+          box(
+            rx,
+            cy,
+            rw,
+            29,
+            spotlight ? '#0E1F33' : '#0B1325',
+            g5Fail && i === 5 ? '#F43F5E' : spotlight ? k.color : provisioned ? '#1E3A34' : '#1E293B',
+            5
+          );
+          ctx.fillStyle = spotlight ? '#FFFFFF' : '#CBD5E1';
+          ctx.font = spotlight ? 'bold 9px monospace' : '8.5px monospace';
+          ctx.fillText(k.topic, rx + 8, cy + 12);
+          ctx.fillStyle = runtimeActive ? k.color : '#64748B';
+          ctx.font = '8px monospace';
+          const shortAlgo = i === 4 ? 'ChaCha20-Poly1305 AEAD' : i === 5 ? '128b Nonce + SHA-256' : 'HMAC-SHA256 · SeqWin';
+          ctx.fillText(runtimeActive ? `✓ ${shortAlgo}` : provisioned ? `KeyStore("${k.id}") loaded` : 'Awaiting boot key', rx + 8, cy + 23);
+
+          // Stage 3 Runtime Data Packet Animation inside active boxes
+          if (stageIdx === 3) {
+            const pShift = ((tick * 0.04 + i * 0.18) % 1);
+            drawDotPacket(rx + 174, cy + 15, rx + rw - 12, cy + 15, pShift, k.color, null);
+          }
+
+          // Stage 4 Health Check Nonce Challenge & Response Links to Gate G5
+          ctx.strokeStyle = g5Active
+            ? g5Fail && i === 5
+              ? '#F43F5E'
+              : '#22D3EE'
+            : 'rgba(30, 41, 59, 0.5)';
+          ctx.lineWidth = g5Active && (i === 5 || spotlight) ? 1.8 : 1;
+          ctx.setLineDash(g5Active ? [] : [3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(rx + rw, dstY);
+          ctx.lineTo(hx, 115 + (i % 2) * 52);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (g5Active) {
+            if (stageP <= 0.45) {
+              // Outbound Challenge Nonce: Gate G5 -> Nodes
+              drawDotPacket(hx, 115, rx + rw, dstY, stageP / 0.45, '#22D3EE', i === 5 ? 'NONCE' : null);
+            } else {
+              // Inbound Signed Response: Nodes -> Gate G5
+              const rp = (stageP - 0.45) / 0.55;
+              drawDotPacket(rx + rw, dstY, hx, 174, rp, g5Fail ? '#F43F5E' : '#10B981', i === 5 ? (g5Fail ? 'deadbeef!' : 'DIGEST OK') : null);
+            }
+          }
+        });
+      }
+
+      const loop = () => {
+        if (playing) {
+          tick = (tick + 1) % TOTAL_TICKS;
+          drawFrame();
+        }
+        requestAnimationFrame(loop);
+      };
+
+      selectKey(0);
+      drawFrame();
+      requestAnimationFrame(loop);
     });
   })();
 </script>
