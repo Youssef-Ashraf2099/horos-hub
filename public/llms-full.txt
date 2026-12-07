@@ -1,7 +1,7 @@
 # HOROS Framework — Complete Technical & Grounding Corpus (llms-full.txt)
 
-> Canonical URL: https://youssef-ashraf2099.github.io/horos-hub/
-> Summary Index: https://youssef-ashraf2099.github.io/horos-hub/llms.txt
+> Canonical URL: https://horos-hub.vercel.app/
+> Summary Index: https://horos-hub.vercel.app/llms.txt
 > Source Code: https://github.com/Youssef-Ashraf2099/horos_framework
 
 ---

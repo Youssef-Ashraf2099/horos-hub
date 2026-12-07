@@ -6,8 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  site: 'https://youssef-ashraf2099.github.io',
-  base: '/horos-hub',
+  site: 'https://horos-hub.vercel.app',
   trailingSlash: 'always',
   output: 'static',
   markdown: {

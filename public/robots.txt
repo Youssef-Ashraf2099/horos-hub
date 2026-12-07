@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://youssef-ashraf2099.github.io/horos-hub/sitemap.xml
+Sitemap: https://horos-hub.vercel.app/sitemap.xml

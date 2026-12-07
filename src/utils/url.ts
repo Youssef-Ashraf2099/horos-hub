@@ -1,7 +1,8 @@
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const SITE_ORIGIN = (import.meta.env.SITE || 'https://horos-hub.vercel.app').replace(/\/+$/, '');
 
 /**
- * Prefix an internal path with Astro's configured BASE_URL (/horos-hub)
+ * Prefix an internal path with Astro's configured BASE_URL
  * and ensure extensionless page routes carry a canonical trailing slash.
  */
 export function withBase(path: string): string {
@@ -24,5 +25,5 @@ export function withBase(path: string): string {
 
 export function absoluteUrl(path: string): string {
   const rel = withBase(path);
-  return `https://youssef-ashraf2099.github.io${rel}`;
+  return `${SITE_ORIGIN}${rel}`;
 }

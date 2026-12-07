@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-const SITE_ROOT = 'https://youssef-ashraf2099.github.io/horos-hub';
+const SITE_ROOT = (import.meta.env.SITE || 'https://horos-hub.vercel.app').replace(/\/+$/, '');
 
 export const prerender = true;
 

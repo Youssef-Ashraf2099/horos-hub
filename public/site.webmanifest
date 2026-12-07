@@ -2,24 +2,24 @@
   "name": "HOROS Framework",
   "short_name": "HOROS",
   "description": "Open-source ROS 2 Humble cyber-resilience, intrusion prevention, and autonomous safe recovery framework in C++ and Python for Unitree Go2 and UBTech YanShee robots.",
-  "start_url": "/horos-hub/",
-  "scope": "/horos-hub/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#060B16",
   "theme_color": "#0EA5E9",
   "icons": [
     {
-      "src": "/horos-hub/favicon-48.png",
+      "src": "/favicon-48.png",
       "sizes": "48x48",
       "type": "image/png"
     },
     {
-      "src": "/horos-hub/favicon.png",
+      "src": "/favicon.png",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "/horos-hub/favicon-192.png",
+      "src": "/favicon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
